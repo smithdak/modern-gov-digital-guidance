@@ -371,7 +371,7 @@ const SECURITY_RULES                          = [
     title: "DOM XSS Sink Without Sanitization",
     severity: "critical",
     description:
-      "Direct assignment to innerHTML/outerHTML, document.write, insertAdjacentHTML, or dangerouslySetInnerHTML creates stored/reflected XSS risk.",
+      "Direct assignment to innerHTML/outerHTML, document.write/writeln, insertAdjacentHTML, createContextualFragment, or dangerouslySetInnerHTML creates stored/reflected XSS risk.",
     remediation:
       "Construct DOM nodes via createElement/textContent or sanitize untrusted HTML with a strict allowlist sanitizer (e.g., DOMPurify.sanitize).",
     cwe: "CWE-79",
@@ -382,12 +382,12 @@ const SECURITY_RULES                          = [
     guideId: "nextjs-app-router-isr-preview-security",
     fileExtensions: CODE_EXTS,
     keepWhenSummary:
-      "Line invokes innerHTML=, outerHTML=, document.write(, insertAdjacentHTML(, or dangerouslySetInnerHTML.",
+      "Line invokes innerHTML=, outerHTML=, document.write(, document.writeln(, insertAdjacentHTML(, createContextualFragment(, or dangerouslySetInnerHTML.",
     dropWhenSummary:
       "Line is a comment, uses DOMPurify.sanitize / sanitizeHtml, or clears empty string literal.",
     mode: "line",
     keepWhen: (ctx                      )          =>
-      /\.(innerHTML|outerHTML)\s*=|\bdocument\.write\s*\(|\binsertAdjacentHTML\s*\(|\bdangerouslySetInnerHTML\b/.test(
+      /\.(innerHTML|outerHTML)\s*=|\bdocument\.write(?:ln)?\s*\(|\binsertAdjacentHTML\s*\(|\bcreateContextualFragment\s*\(|\bdangerouslySetInnerHTML\b/.test(
         ctx.line,
       ),
     dropWhen: (ctx                      )          =>
@@ -653,9 +653,9 @@ const SECURITY_RULES                          = [
     title: "Weak Content-Security-Policy (unsafe-eval / unsafe-inline / wildcard)",
     severity: "high",
     description:
-      "Permitting unsafe-eval, unsafe-inline in script-src, or wildcard script-src * neutralizes browser XSS and defacement defenses.",
+      "Permitting unsafe-eval, unsafe-hashes, unsafe-inline in script-src, data: script-src, or wildcard script-src * neutralizes browser XSS and defacement defenses.",
     remediation:
-      "Use nonce- or hash-based CSP directives for scripts and restrict frame-ancestors to explicit trusted authoring origins.",
+      "Use nonce- or hash-based CSP directives for scripts without unsafe-eval/unsafe-hashes/data: and restrict frame-ancestors to explicit trusted authoring origins.",
     cwe: "CWE-693",
     owaspAsvs: "V14.4.3",
     nist80053: ["SC-18", "SI-10"],
@@ -664,19 +664,20 @@ const SECURITY_RULES                          = [
     guideId: "nextjs-app-router-isr-preview-security",
     fileExtensions: [...CODE_EXTS, ".json", ".config", ".yaml", ".yml"],
     keepWhenSummary:
-      "Content-Security-Policy string includes 'unsafe-eval', script-src 'unsafe-inline', or script-src *.",
+      "Content-Security-Policy string includes 'unsafe-eval', 'unsafe-hashes', script-src 'unsafe-inline', script-src *, or script-src data:.",
     dropWhenSummary:
-      "Line is a comment or uses nonce-/strict-dynamic without unsafe-eval.",
+      "Line is a comment or uses nonce-/strict-dynamic without unsafe-eval, unsafe-hashes, or script-src data:.",
     mode: "line",
     keepWhen: (ctx                      )          =>
       /Content-Security-Policy/i.test(ctx.line) &&
-      /('unsafe-eval'|script-src[^;]*'unsafe-inline'|script-src[^;]*\s\*)/i.test(
+      /('unsafe-eval'|'unsafe-hashes'|script-src[^;]*'unsafe-inline'|script-src[^;]*\s\*|script-src[^;]*\bdata:)/i.test(
         ctx.line,
       ),
     dropWhen: (ctx                      )          =>
       isRuleDefinitionFile(ctx.filePath) ||
       isNonExecutableLine(ctx.line) ||
-      (/'nonce-/.test(ctx.line) && !/'unsafe-eval'/i.test(ctx.line)),
+      (/'nonce-/.test(ctx.line) &&
+        !/'unsafe-eval'|'unsafe-hashes'|script-src[^;]*\bdata:/i.test(ctx.line)),
   },
   {
     id: "SEC-011",
@@ -1586,9 +1587,9 @@ const SITECORE_RULES                          = [
     title: "Public Draw/Results Endpoint Missing Edge Cache-Control or ISR Directives",
     severity: "high",
     description:
-      "High-surge public draw/results endpoints omitting s-maxage / stale-while-revalidate / revalidate risk origin collapse during 10x-50x traffic spikes.",
+      "High-surge public draw/results endpoints omitting s-maxage / stale-while-revalidate / revalidate (or overusing no-store) risk origin collapse during 10x-50x traffic spikes and degrade browser bfcache restoration.",
     remediation:
-      "Return Cache-Control: public, s-maxage=30, stale-while-revalidate=300, stale-if-error=3600 or configure Next.js ISR revalidate.",
+      "Return Cache-Control: public, s-maxage=30, stale-while-revalidate=300, stale-if-error=3600 or configure Next.js ISR revalidate, reserving no-store strictly for private authenticated responses so public pages preserve bfcache.",
     cwe: "CWE-400",
     owaspAsvs: "V14.4.6",
     nist80053: ["SC-5"],
@@ -1672,9 +1673,9 @@ const SITECORE_RULES                          = [
     title: "Synchronous Render-Blocking External Script Tag",
     severity: "medium",
     description:
-      "External <script src=\"https://...\"> without defer or async blocks initial HTML parsing, harms Core Web Vitals (LCP), and creates single-point-of-failure outages if a third-party CDN stalls.",
+      "External <script src=\"https://...\"> without defer, async, or type=\"module\" blocks initial HTML parsing, harms Core Web Vitals (LCP/INP), and creates single-point-of-failure outages if a third-party CDN stalls.",
     remediation:
-      "Self-host critical scripts or add defer/async (plus Subresource Integrity for approved external scripts).",
+      "Self-host critical scripts or add defer/async/type=\"module\" (plus Subresource Integrity for approved external scripts), while reserving fetchpriority=\"high\" for critical LCP media.",
     cwe: "CWE-829",
     owaspAsvs: "V14.2.3",
     nist80053: ["SC-5", "SA-11"],
@@ -1947,7 +1948,7 @@ const WCAG_RULES                          = [
     suite: "wcag",
     title: "Non-Semantic Clickable Element Without Keyboard Support",
     severity: "high",
-    description: "<div> or <span> elements with onclick handlers lack keyboard focusability, Enter/Space activation, and semantic roles.",
+    description: "<div>, <span>, <p>, <li>, <section>, <article>, <tr>, or <td> elements with onclick handlers lack keyboard focusability, Enter/Space activation, and semantic roles.",
     remediation: "Replace with native <button type=\"button\"> or <a href>, or supply both role and tabindex=\"0\" with keyboard handlers.",
     nist80053: ["SA-8"],
     wlaScs: "A.5.31",
@@ -1957,7 +1958,7 @@ const WCAG_RULES                          = [
     pourPrinciple: "Operable",
     guideId: "ada-title-ii-2027-wcag-22-engineering",
     fileExtensions: [".html", ".htm"],
-    keepWhenSummary: "Non-interactive tag (div/span/p/li) has onclick without valid role and tabindex.",
+    keepWhenSummary: "Non-interactive tag (div/span/p/li/section/article/tr/td) has onclick without valid role and tabindex.",
     dropWhenSummary: "Uses native <button>/<a> or declares both interactive role and tabindex=\"0\".",
     mode: "wcag",
   },
@@ -1985,7 +1986,7 @@ const WCAG_RULES                          = [
     suite: "wcag",
     title: "Focus Outline Suppressed Without Visible Replacement",
     severity: "high",
-    description: "Setting outline: none or outline: 0 on :focus / :focus-visible hides keyboard focus indicators for sighted keyboard users.",
+    description: "Setting outline: none/0/0px, outline-width: 0/0px, or outline-style: none on :focus / :focus-visible hides keyboard focus indicators for sighted keyboard users.",
     remediation: "Retain or style a high-contrast >= 2px :focus-visible outline or box-shadow ring (>= 3.0:1 contrast).",
     nist80053: ["SA-8"],
     wlaScs: "A.5.31",
@@ -1995,7 +1996,7 @@ const WCAG_RULES                          = [
     pourPrinciple: "Operable",
     guideId: "ada-title-ii-2027-wcag-22-engineering",
     fileExtensions: [".html", ".htm", ".css"],
-    keepWhenSummary: "CSS :focus rule sets outline: none/0 without box-shadow or border-color replacement.",
+    keepWhenSummary: "CSS :focus/:focus-visible rule sets outline: none/0/0px, outline-width: 0/0px, or outline-style: none without box-shadow, border-color, or background-color replacement.",
     dropWhenSummary: "Focus rule provides visible outline, box-shadow ring, or high-contrast border indicator.",
     mode: "wcag",
   },
@@ -2175,8 +2176,8 @@ const WCAG_RULES                          = [
     suite: "wcag",
     title: "CSS Animations/Transitions Missing prefers-reduced-motion Safeguard",
     severity: "low",
-    description: "Motion transitions and keyframe animations should respect citizens who enable reduced motion to prevent vestibular discomfort.",
-    remediation: "Include an @media (prefers-reduced-motion: reduce) block disabling non-essential transitions and animations.",
+    description: "Motion transitions, keyframe animations, and scroll-behavior: smooth should respect citizens who enable reduced motion to prevent vestibular discomfort.",
+    remediation: "Include an @media (prefers-reduced-motion: reduce) block disabling non-essential transitions, animations, and setting scroll-behavior: auto.",
     nist80053: ["SA-8"],
     wlaScs: "A.5.31",
     govRamp: "ADA Title II",
@@ -2185,7 +2186,7 @@ const WCAG_RULES                          = [
     pourPrinciple: "Operable",
     guideId: "ada-title-ii-2027-wcag-22-engineering",
     fileExtensions: [".html", ".htm", ".css"],
-    keepWhenSummary: "Stylesheet defines CSS transition/animation properties without any @media (prefers-reduced-motion: reduce) rule.",
+    keepWhenSummary: "Stylesheet defines CSS transition, animation, or scroll-behavior: smooth without any @media (prefers-reduced-motion: reduce) rule.",
     dropWhenSummary: "Stylesheet defines prefers-reduced-motion media query or has no animations.",
     mode: "wcag",
   },
@@ -2678,7 +2679,9 @@ function parseCssRules(cssText        )
         const decls = parseDeclarations(body);
         if (
           (decls.transition && decls.transition !== "none") ||
-          (decls.animation && decls.animation !== "none")
+          (decls.animation && decls.animation !== "none") ||
+          (decls["scroll-behavior"] &&
+            decls["scroll-behavior"].toLowerCase() === "smooth")
         ) {
           if (!/prefers-reduced-motion/.test(mediaQuery)) {
             hasMotionDeclarations = true;
@@ -3013,11 +3016,32 @@ function isLevelIncluded(ruleLevel           , targetLevel           )          
   return rank[ruleLevel] <= rank[targetLevel];
 }
 
-function isVisuallyHidden(node          , style                        )          {
-  const cls = node.attrs.class ?? "";
-  if (/\b(sr-only|visually-hidden)\b/.test(cls)) return true;
-  if (style.display === "none" || style.visibility === "hidden") return true;
-  if ("hidden" in node.attrs) return true;
+function isVisuallyHidden(
+  node          ,
+  styleCache                                       ,
+)          {
+  let cur                  = node;
+  while (cur && cur.tag !== "#document") {
+    if (cur.attrs["aria-hidden"] === "true") return true;
+    if ("hidden" in cur.attrs) return true;
+    if (cur.tag === "dialog" && !("open" in cur.attrs)) return true;
+    const cls = cur.attrs.class ?? "";
+    if (/\b(sr-only|visually-hidden)\b/.test(cls)) return true;
+    const st = styleCache.get(cur);
+    if (st && (st.display === "none" || st.visibility === "hidden")) {
+      return true;
+    }
+    cur = cur.parent;
+  }
+  return false;
+}
+
+function hasWcagInertAncestor(node          )          {
+  let cur                  = node;
+  while (cur && cur.tag !== "#document") {
+    if ("inert" in cur.attrs) return true;
+    cur = cur.parent;
+  }
   return false;
 }
 function auditHtmlWcagModeA(
@@ -3216,20 +3240,27 @@ function auditHtmlWcagModeA(
   for (const rule of cssom.rules) {
     if (/:focus\b|:focus-visible\b/.test(rule.selector)) {
       const outline = (rule.declarations.outline ?? "").toLowerCase();
+      const outlineWidth = (rule.declarations["outline-width"] ?? "").toLowerCase();
+      const outlineStyle = (rule.declarations["outline-style"] ?? "").toLowerCase();
       const hasReplacement = Boolean(
         rule.declarations["box-shadow"] ||
           rule.declarations["border-color"] ||
           rule.declarations["background-color"],
       );
-      if (
-        (outline === "none" || outline === "0" || outline === "0px") &&
-        !hasReplacement
-      ) {
+      const suppressedProp =
+        outline === "none" || outline === "0" || outline === "0px"
+          ? `outline: ${outline}`
+          : outlineWidth === "0" || outlineWidth === "0px"
+            ? `outline-width: ${outlineWidth}`
+            : outlineStyle === "none"
+              ? `outline-style: ${outlineStyle}`
+              : null;
+      if (suppressedProp && !hasReplacement) {
         addFinding(
           "WCAG-011",
           1,
           `Focus selector "${rule.selector}" removes outline without providing a visible replacement focus indicator.`,
-          `${rule.selector} { outline: ${outline}; }`,
+          `${rule.selector} { ${suppressedProp}; }`,
         );
       }
     }
@@ -3240,7 +3271,7 @@ function auditHtmlWcagModeA(
     addFinding(
       "WCAG-021",
       1,
-      "CSS transitions or animations declared without an @media (prefers-reduced-motion: reduce) safeguard.",
+      "CSS transitions, animations, or smooth scrolling declared without an @media (prefers-reduced-motion: reduce) safeguard.",
       "<style>",
     );
   }
@@ -3259,8 +3290,8 @@ function auditHtmlWcagModeA(
 
   for (const el of allElements) {
     const style = styleCache.get(el) ?? {};
-    const hidden =
-      el.attrs["aria-hidden"] === "true" || isVisuallyHidden(el, style);
+    const hidden = isVisuallyHidden(el, styleCache);
+    const inert = hasWcagInertAncestor(el);
 
     // WCAG-003: Image alt text
     if (el.tag === "img" && el.attrs["aria-hidden"] !== "true" && el.attrs.role !== "presentation" && el.attrs.role !== "none") {
@@ -3303,7 +3334,7 @@ function auditHtmlWcagModeA(
       el.tag === "select" ||
       el.tag === "textarea"
     ) {
-      if (!hidden) {
+      if (!hidden && !inert) {
         const accName = computeAccName(el, idMap, labelForMap);
         if (!accName) {
           addFinding(
@@ -3319,6 +3350,7 @@ function auditHtmlWcagModeA(
     // WCAG-008: Interactive controls accessible name
     if (
       !hidden &&
+      !inert &&
       (el.tag === "button" ||
         (el.tag === "a" && "href" in el.attrs) ||
         el.attrs.role === "button" ||
@@ -3345,7 +3377,11 @@ function auditHtmlWcagModeA(
 
     // WCAG-009: Non-semantic clickable elements
     if (
-      ["div", "span", "p", "li", "section"].includes(el.tag) &&
+      !hidden &&
+      !inert &&
+      ["div", "span", "p", "li", "section", "article", "tr", "td"].includes(
+        el.tag,
+      ) &&
       "onclick" in el.attrs
     ) {
       const hasRole = Boolean(el.attrs.role);
@@ -3434,6 +3470,7 @@ function auditHtmlWcagModeA(
     // WCAG-014: Target size minimum 24x24px (WCAG 2.2 SC 2.5.8)
     if (
       !hidden &&
+      !inert &&
       (el.tag === "button" ||
         el.attrs.role === "button" ||
         (el.tag === "input" &&

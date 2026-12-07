@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b111a" media="(prefers-color-scheme: dark)">
   <title>Modern Gov Digital Guidance — Offline Public-Sector Engineering Workbench</title>
   <meta name="description" content="100% offline, zero-CDN public-sector engineering workbench: 54 operational guides, 67-rule compliance & WCAG 2.2 AA scanner, 10-person SAFe PI planner, Go/No-Go release gate, Sitecore modernization scorer, workspace stack doctor, and ADR/deliverable builder.">
   <link rel="canonical" href="https://smithdak.github.io/modern-gov-digital-guidance/">
@@ -50,28 +53,28 @@
       </div>
 
       <nav class="primary-nav" aria-label="Primary sections">
-        <button type="button" class="nav-tab is-active" data-mode="workbench" aria-pressed="true">
+        <button type="button" class="nav-tab is-active" data-mode="workbench" aria-pressed="true" aria-controls="panel-workbench">
           <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
           <span>Team Workbench</span>
         </button>
-        <button type="button" class="nav-tab" data-mode="guides" aria-pressed="false">
+        <button type="button" class="nav-tab" data-mode="guides" aria-pressed="false" aria-controls="panel-guides">
           <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
           <span>54 Guides</span>
         </button>
-        <button type="button" class="nav-tab" data-mode="standards" aria-pressed="false">
+        <button type="button" class="nav-tab" data-mode="standards" aria-pressed="false" aria-controls="panel-standards">
           <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l8 4v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V7l8-4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
           <span>Standards &amp; Deadlines</span>
         </button>
-        <button type="button" class="nav-tab" data-mode="rules" aria-pressed="false">
+        <button type="button" class="nav-tab" data-mode="rules" aria-pressed="false" aria-controls="panel-rules">
           <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 12l2 2 4-4M4 6h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>67 Scanner Rules</span>
         </button>
       </nav>
 
       <div class="header-actions">
-        <button type="button" id="theme-toggle" class="btn-secondary icon-btn" aria-label="Toggle light and dark color theme">
+        <button type="button" id="theme-toggle" class="btn-secondary icon-btn" aria-label="Toggle light and dark color theme" aria-pressed="false">
           <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
-          <span class="theme-label">Theme</span>
+          <span class="theme-label">Light</span>
         </button>
       </div>
     </div>
@@ -92,6 +95,7 @@
     </section>
 
     <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="status-toast" class="status-toast" aria-hidden="true" hidden></div>
 
     <!-- MODE 1: TEAM WORKBENCH -->
     <section id="panel-workbench" class="mode-panel" aria-label="Team Workbench">
@@ -139,7 +143,7 @@
       </div>
 
       <!-- Tool 2: Release Gate -->
-      <div id="tool-release" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-release">
+      <div id="tool-release" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-release" hidden>
         <div class="panel-surface">
           <div class="panel-head">
             <div>
@@ -172,7 +176,7 @@
       </div>
 
       <!-- Tool 3: Sitecore Modernization Scorer -->
-      <div id="tool-sitecore" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-sitecore">
+      <div id="tool-sitecore" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-sitecore" hidden>
         <div class="panel-surface">
           <div class="panel-head">
             <div>
@@ -205,7 +209,7 @@
       </div>
 
       <!-- Tool 4: Workspace Doctor -->
-      <div id="tool-doctor" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-doctor">
+      <div id="tool-doctor" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-doctor" hidden>
         <div class="panel-surface">
           <div class="panel-head">
             <div>
@@ -226,7 +230,7 @@
           <div class="form-grid">
             <div class="field-block">
               <label for="doc-workspace-name">Workspace Path / Label</label>
-              <input type="text" id="doc-workspace-name" value="examples/sample-gov-portal">
+              <input type="text" id="doc-workspace-name" value="examples/sample-gov-portal" autocomplete="off">
             </div>
           </div>
 
@@ -245,7 +249,7 @@
       </div>
 
       <!-- Tool 5: Offline Code / Config / WCAG Auditor -->
-      <div id="tool-auditor" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-auditor">
+      <div id="tool-auditor" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-auditor" hidden>
         <div class="panel-surface">
           <div class="panel-head">
             <div>
@@ -263,7 +267,7 @@
           <div class="form-grid">
             <div class="field-block">
               <label for="aud-filename">File Name (drives rule extensions)</label>
-              <input type="text" id="aud-filename" value="portal.html">
+              <input type="text" id="aud-filename" value="portal.html" autocomplete="off">
             </div>
             <div class="field-block">
               <label for="aud-suite">Scanner Suite</label>
@@ -301,7 +305,7 @@
       </div>
 
       <!-- Tool 6: Deliverable & ADR Builder -->
-      <div id="tool-scaffold" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-scaffold">
+      <div id="tool-scaffold" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-scaffold" hidden>
         <div class="panel-surface">
           <div class="panel-head">
             <div>
@@ -326,15 +330,15 @@
             </div>
             <div class="field-block">
               <label for="scaf-title">Document Title</label>
-              <input type="text" id="scaf-title" value="Edge-Cached Draw Results BFF &amp; SitecoreAI Wave 1 Cutover">
+              <input type="text" id="scaf-title" value="Edge-Cached Draw Results BFF &amp; SitecoreAI Wave 1 Cutover" autocomplete="off">
             </div>
             <div class="field-block">
               <label for="scaf-owner">Owner Role</label>
-              <input type="text" id="scaf-owner" value="Senior Software Development Manager">
+              <input type="text" id="scaf-owner" value="Senior Software Development Manager" autocomplete="off">
             </div>
             <div class="field-block">
               <label for="scaf-system">Target System / Portal</label>
-              <input type="text" id="scaf-system" value="State Citizen Digital Portal">
+              <input type="text" id="scaf-system" value="State Citizen Digital Portal" autocomplete="off">
             </div>
           </div>
 
@@ -356,7 +360,7 @@
     </section>
 
     <!-- MODE 2: 54 GUIDES -->
-    <section id="panel-guides" class="mode-panel is-hidden" aria-label="54 Operational Guides">
+    <section id="panel-guides" class="mode-panel is-hidden" aria-label="54 Operational Guides" hidden>
       <div class="panel-surface">
         <div class="panel-head">
           <div>
@@ -368,7 +372,7 @@
         <div class="form-grid">
           <div class="field-block">
             <label for="guide-search">Hybrid Search (e.g., "ADA Title II 2027", "WLA-SCS draw freeze", "Content SDK 2.x")</label>
-            <input type="search" id="guide-search" placeholder="Search 54 guides offline...">
+            <input type="search" id="guide-search" placeholder="Search 54 guides offline..." enterkeyhint="search" autocomplete="off">
           </div>
           <div class="field-block">
             <label for="guide-role-filter">Filter by Role</label>
@@ -412,7 +416,7 @@
     </section>
 
     <!-- MODE 3: STANDARDS & DEADLINES -->
-    <section id="panel-standards" class="mode-panel is-hidden" aria-label="Standards and Deadlines">
+    <section id="panel-standards" class="mode-panel is-hidden" aria-label="Standards and Deadlines" hidden>
       <div class="panel-surface">
         <h2>2026&ndash;2028 Regulatory &amp; Platform Lifecycle Deadlines</h2>
         <p class="muted-copy">Immovable compliance cliffs and vendor EOL dates anchoring quarterly PI WSJF prioritization and multi-year modernization roadmaps.</p>
@@ -433,7 +437,7 @@
           </div>
           <div class="field-block compact-filter">
             <label for="crosswalk-search">Filter Crosswalk</label>
-            <input type="search" id="crosswalk-search" placeholder="Filter by rule, NIST ID, WLA-SCS, or WCAG...">
+            <input type="search" id="crosswalk-search" placeholder="Filter by rule, NIST ID, WLA-SCS, or WCAG..." enterkeyhint="search" autocomplete="off">
           </div>
         </div>
         <div id="crosswalk-container" class="table-wrap"></div>
@@ -441,7 +445,7 @@
     </section>
 
     <!-- MODE 4: 67 SCANNER RULES -->
-    <section id="panel-rules" class="mode-panel is-hidden" aria-label="67 Scanner Rules Catalog">
+    <section id="panel-rules" class="mode-panel is-hidden" aria-label="67 Scanner Rules Catalog" hidden>
       <div class="panel-surface">
         <h2>67 Deterministic Scanner Rules (keepWhen &amp; dropWhen Precision Logic)</h2>
         <p class="muted-copy">Explore every rule across Security (18), Infra (12), Sitecore (15), and WCAG 2.1/2.2 (22) with exact false-positive suppression guards and guide links.</p>
@@ -449,7 +453,7 @@
         <div class="form-grid">
           <div class="field-block">
             <label for="rules-search">Search Rules</label>
-            <input type="search" id="rules-search" placeholder="Search rule ID, CWE, WCAG SC, or keyword...">
+            <input type="search" id="rules-search" placeholder="Search rule ID, CWE, WCAG SC, or keyword..." enterkeyhint="search" autocomplete="off">
           </div>
           <div class="field-block">
             <label for="rules-suite-filter">Suite</label>

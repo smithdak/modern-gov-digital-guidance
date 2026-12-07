@@ -260,9 +260,9 @@ export const SITECORE_RULES: ScannerRuleDefinition[] = [
     title: "Public Draw/Results Endpoint Missing Edge Cache-Control or ISR Directives",
     severity: "high",
     description:
-      "High-surge public draw/results endpoints omitting s-maxage / stale-while-revalidate / revalidate risk origin collapse during 10x-50x traffic spikes.",
+      "High-surge public draw/results endpoints omitting s-maxage / stale-while-revalidate / revalidate (or overusing no-store) risk origin collapse during 10x-50x traffic spikes and degrade browser bfcache restoration.",
     remediation:
-      "Return Cache-Control: public, s-maxage=30, stale-while-revalidate=300, stale-if-error=3600 or configure Next.js ISR revalidate.",
+      "Return Cache-Control: public, s-maxage=30, stale-while-revalidate=300, stale-if-error=3600 or configure Next.js ISR revalidate, reserving no-store strictly for private authenticated responses so public pages preserve bfcache.",
     cwe: "CWE-400",
     owaspAsvs: "V14.4.6",
     nist80053: ["SC-5"],
@@ -346,9 +346,9 @@ export const SITECORE_RULES: ScannerRuleDefinition[] = [
     title: "Synchronous Render-Blocking External Script Tag",
     severity: "medium",
     description:
-      "External <script src=\"https://...\"> without defer or async blocks initial HTML parsing, harms Core Web Vitals (LCP), and creates single-point-of-failure outages if a third-party CDN stalls.",
+      "External <script src=\"https://...\"> without defer, async, or type=\"module\" blocks initial HTML parsing, harms Core Web Vitals (LCP/INP), and creates single-point-of-failure outages if a third-party CDN stalls.",
     remediation:
-      "Self-host critical scripts or add defer/async (plus Subresource Integrity for approved external scripts).",
+      "Self-host critical scripts or add defer/async/type=\"module\" (plus Subresource Integrity for approved external scripts), while reserving fetchpriority=\"high\" for critical LCP media.",
     cwe: "CWE-829",
     owaspAsvs: "V14.2.3",
     nist80053: ["SC-5", "SA-11"],

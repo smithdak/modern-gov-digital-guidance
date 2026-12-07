@@ -86,7 +86,17 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  scrollbar-gutter: stable;
   overflow-x: clip;
+  accent-color: var(--accent-primary);
+}
+
+[id],
+.reader-prose h2,
+.reader-prose h3,
+#guide-top {
+  scroll-margin-top: 84px;
 }
 
 body {
@@ -260,6 +270,7 @@ a:hover {
 
 .intro-copy {
   max-width: 68ch;
+  min-width: 0;
 }
 
 h1 {
@@ -294,6 +305,7 @@ h3 {
   margin: 0;
   color: var(--ink-secondary);
   font-size: 0.94rem;
+  text-wrap: pretty;
 }
 
 .summary-strip {
@@ -362,12 +374,17 @@ h3 {
   color: var(--accent-ink);
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .is-hidden {
   display: none;
 }
 
 /* Surfaces — Flat 1px Elevation Declared Once (No Nested Cards) */
 .panel-surface {
+  min-width: 0;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -477,6 +494,9 @@ textarea {
   font-family: var(--font-mono);
   font-size: 16px;
   resize: vertical;
+  field-sizing: content;
+  min-height: 7.5rem;
+  max-height: 24rem;
 }
 
 input[type="file"] {
@@ -548,6 +568,12 @@ input[type="file"] {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.results-stack > .panel-surface,
+pre.pre-output {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
 }
 
 .kpi-row {
@@ -641,6 +667,7 @@ code {
 .guide-list-pane,
 .guide-reader-pane,
 .guide-toc-pane {
+  min-width: 0;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -650,6 +677,8 @@ code {
 .guide-list-pane {
   max-height: 75vh;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
 }
 
 .guide-toc-pane {
@@ -757,6 +786,54 @@ code {
   color: var(--ink-primary);
   font-size: 0.96rem;
   line-height: 1.65;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.reader-prose code {
+  overflow-wrap: anywhere;
+}
+
+.reader-prose blockquote {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-muted);
+  color: var(--ink-secondary);
+}
+
+.reader-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.checklist-item {
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.checklist-text {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.checklist-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.checklist-marker.is-checked {
+  color: var(--status-pass-ink);
 }
 
 .reader-prose ul,
@@ -807,9 +884,40 @@ code {
   color: var(--ink-primary);
 }
 
+.toc-link[aria-current="location"] {
+  background-color: var(--accent-tint);
+  color: var(--accent-primary);
+  font-weight: 600;
+}
+
 .toc-link-h3 {
   padding-left: 18px;
   font-size: 0.8rem;
+}
+
+/* Visual-Only Status Toast (Screen Readers Use #live-status) */
+.status-toast {
+  position: fixed;
+  right: 12px;
+  bottom: 16px;
+  z-index: 200;
+  max-width: calc(100vw - 24px);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+.status-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Footer */
@@ -844,6 +952,17 @@ code {
 }
 
 @media (max-width: 768px) {
+  html {
+    scroll-padding-top: 136px;
+  }
+
+  [id],
+  .reader-prose h2,
+  .reader-prose h3,
+  #guide-top {
+    scroll-margin-top: 136px;
+  }
+
   .header-inner {
     padding: 8px 12px;
     gap: 8px;
@@ -944,6 +1063,29 @@ code {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+  .status-toast {
+    transform: none;
+  }
+}
+
+/* Forced Colors / Windows High Contrast */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .nav-tab.is-active,
+  .subtab-btn.is-active,
+  .guide-item-btn.is-active,
+  .toc-link[aria-current="location"] {
+    border: 2px solid Highlight;
+    outline: 1px solid Highlight;
+  }
+
+  .badge {
+    border: 1px solid CanvasText;
+  }
 }
 
 /* Steering Committee Clean Print View */
@@ -982,8 +1124,15 @@ code {
   .action-row,
   .site-footer,
   .guide-list-pane,
-  .guide-toc-pane {
+  .guide-toc-pane,
+  .status-toast {
     display: none !important;
+  }
+
+  .results-stack > .panel-surface,
+  pre.pre-output {
+    content-visibility: visible !important;
+    contain-intrinsic-size: auto;
   }
 
   body {

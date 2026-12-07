@@ -21,6 +21,14 @@
   let lastAudReport = null;
   let lastScaffoldOut = null;
   let activeGuideId = DATA.guides[0] ? DATA.guides[0].id : "";
+  let currentMode = "workbench";
+  let isHydrating = true;
+  let activeTocObserver = null;
+  let toastFadeTimer = null;
+  let toastHideTimer = null;
+  const VALID_MODES = new Set(["workbench", "guides", "standards", "rules"]);
+  const VALID_GUIDE_IDS = new Set(DATA.guides.map((g) => g.id));
+  const THEME_STORAGE_KEY = "mgd-theme";
 
   function el(tag, attrs, children) {
     const node = document.createElement(tag);
@@ -45,9 +53,40 @@
     return node;
   }
 
+  function prefersReducedMotion() {
+    return Boolean(
+      window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
+  }
+
   function announce(msg) {
     const live = document.getElementById("live-status");
     if (live) live.textContent = msg;
+    if (isHydrating || !msg) return;
+    const toast = document.getElementById("status-toast");
+    if (!toast) return;
+    if (toastFadeTimer) {
+      clearTimeout(toastFadeTimer);
+      toastFadeTimer = null;
+    }
+    if (toastHideTimer) {
+      clearTimeout(toastHideTimer);
+      toastHideTimer = null;
+    }
+    toast.textContent = msg;
+    toast.hidden = false;
+    toast.classList.add("is-visible");
+    toastFadeTimer = setTimeout(() => {
+      toast.classList.remove("is-visible");
+      if (prefersReducedMotion()) {
+        toast.hidden = true;
+      } else {
+        toastHideTimer = setTimeout(() => {
+          toast.hidden = true;
+        }, 220);
+      }
+    }, 3200);
   }
 
   function copyText(text, label) {
@@ -176,16 +215,68 @@
     rules: document.getElementById("panel-rules"),
   };
 
-  function switchMode(mode) {
+  function syncUrlHash(mode, guideId) {
+    if (isHydrating || !VALID_MODES.has(mode)) return;
+    const nextHash =
+      mode === "guides" && guideId && VALID_GUIDE_IDS.has(guideId)
+        ? "#mode=guides&guide=" + encodeURIComponent(guideId)
+        : "#mode=" + encodeURIComponent(mode);
+    if (window.location.hash !== nextHash) {
+      try {
+        history.replaceState(null, "", nextHash);
+      } catch {}
+    }
+  }
+
+  function parseStateHash(hashStr) {
+    if (!hashStr || hashStr === "#") return null;
+    const raw = hashStr.startsWith("#") ? hashStr.slice(1) : hashStr;
+    if (
+      !raw ||
+      raw === "main-content" ||
+      raw === "guide-top" ||
+      raw.startsWith("sec-") ||
+      raw.startsWith("sub-") ||
+      !raw.includes("mode=")
+    ) {
+      return null;
+    }
+    try {
+      const params = new URLSearchParams(raw);
+      const mode = params.get("mode");
+      if (!mode || !VALID_MODES.has(mode)) return null;
+      const guide = params.get("guide");
+      return {
+        mode,
+        guide: guide && VALID_GUIDE_IDS.has(guide) ? guide : null,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  function switchMode(mode, options) {
+    if (!VALID_MODES.has(mode)) return;
+    const opts = options || {};
+    currentMode = mode;
     for (const btn of navTabs) {
       const active = btn.getAttribute("data-mode") === mode;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     }
     for (const [key, panel] of Object.entries(modePanels)) {
-      if (panel) panel.classList.toggle("is-hidden", key !== mode);
+      if (panel) {
+        const isHidden = key !== mode;
+        panel.classList.toggle("is-hidden", isHidden);
+        panel.hidden = isHidden;
+      }
     }
-    announce("Switched view to " + mode);
+    if (opts.updateHash !== false) {
+      syncUrlHash(mode, activeGuideId);
+    }
+    if (opts.announce !== false) {
+      announce("Switched view to " + mode);
+    }
   }
 
   for (const btn of navTabs) {
@@ -213,7 +304,11 @@
       if (active && focusTab) btn.focus();
     }
     for (const [key, panel] of Object.entries(toolPanels)) {
-      if (panel) panel.classList.toggle("is-hidden", key !== toolKey);
+      if (panel) {
+        const isHidden = key !== toolKey;
+        panel.classList.toggle("is-hidden", isHidden);
+        panel.hidden = isHidden;
+      }
     }
   }
 
@@ -239,22 +334,76 @@
 
   /* ================= THEME TOGGLE ================= */
   const themeBtn = document.getElementById("theme-toggle");
+
+  function getSystemPrefersDark() {
+    return Boolean(
+      window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches,
+    );
+  }
+
+  function readStoredTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY);
+      return saved === "light" || saved === "dark" ? saved : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStoredTheme(theme) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {}
+  }
+
+  function syncThemeControlUi(effectiveTheme) {
+    if (!themeBtn) return;
+    const isDark = effectiveTheme === "dark";
+    themeBtn.setAttribute("aria-pressed", isDark ? "true" : "false");
+    const labelEl = themeBtn.querySelector(".theme-label");
+    if (labelEl) {
+      labelEl.textContent = isDark ? "Dark" : "Light";
+    }
+  }
+
+  function applyTheme(theme, persist) {
+    document.documentElement.setAttribute("data-theme", theme);
+    syncThemeControlUi(theme);
+    if (persist) {
+      writeStoredTheme(theme);
+    }
+  }
+
+  const initialStoredTheme = readStoredTheme();
+  if (initialStoredTheme) {
+    applyTheme(initialStoredTheme, false);
+  } else {
+    syncThemeControlUi(getSystemPrefersDark() ? "dark" : "light");
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      if (typeof mq.addEventListener === "function") {
+        mq.addEventListener("change", () => {
+          if (!readStoredTheme() && !document.documentElement.getAttribute("data-theme")) {
+            syncThemeControlUi(mq.matches ? "dark" : "light");
+          }
+        });
+      }
+    }
+  }
+
   if (themeBtn) {
     themeBtn.addEventListener("click", () => {
-      const root = document.documentElement;
-      const cur = root.getAttribute("data-theme");
-      const prefersDark =
-        window.matchMedia &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const cur = document.documentElement.getAttribute("data-theme");
       const next =
         cur === "dark"
           ? "light"
           : cur === "light"
             ? "dark"
-            : prefersDark
+            : getSystemPrefersDark()
               ? "light"
               : "dark";
-      root.setAttribute("data-theme", next);
+      applyTheme(next, true);
       announce("Color theme changed to " + next);
     });
   }
@@ -1240,7 +1389,7 @@
   }
 
   function appendInlineMarkdown(container, text) {
-    const tokenRegex = /\{\{\s*GUIDE_REF\(\s*['"]([a-z0-9-]+)['"]\s*\)\s*\}\}|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\n]+)\*/g;
+    const tokenRegex = /\{\{\s*GUIDE_REF\(\s*['"]([a-z0-9-]+)['"]\s*\)\s*\}\}|\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)|`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\n]+)\*/g;
     let lastIdx = 0;
     let match = tokenRegex.exec(text);
     while (match) {
@@ -1252,12 +1401,35 @@
         const btn = el("button", { type: "button", className: "guide-ref-btn" }, [refId]);
         btn.addEventListener("click", () => openGuideById(refId));
         container.appendChild(btn);
-      } else if (match[2]) {
-        container.appendChild(el("code", null, [match[2]]));
-      } else if (match[3]) {
-        container.appendChild(el("strong", null, [match[3]]));
+      } else if (match[2] && match[3]) {
+        let safeHref = "";
+        try {
+          const parsedUrl = new URL(match[3]);
+          if (parsedUrl.protocol === "https:") {
+            safeHref = parsedUrl.href;
+          }
+        } catch {}
+        if (safeHref) {
+          container.appendChild(
+            el(
+              "a",
+              {
+                href: safeHref,
+                target: "_blank",
+                rel: "noopener noreferrer",
+              },
+              [match[2]],
+            ),
+          );
+        } else {
+          container.appendChild(document.createTextNode(match[0]));
+        }
       } else if (match[4]) {
-        container.appendChild(el("em", null, [match[4]]));
+        container.appendChild(el("code", null, [match[4]]));
+      } else if (match[5]) {
+        container.appendChild(el("strong", null, [match[5]]));
+      } else if (match[6]) {
+        container.appendChild(el("em", null, [match[6]]));
       }
       lastIdx = match.index + match[0].length;
       match = tokenRegex.exec(text);
@@ -1395,15 +1567,65 @@
             ]),
           ]),
         );
+      } else if (/^>\s?/.test(line.trim())) {
+        closeList();
+        const quoteParas = [[]];
+        while (i < lines.length && /^>\s?/.test(lines[i].trim())) {
+          const quoteText = lines[i].trim().replace(/^>\s?/, "");
+          if (quoteText.length === 0) {
+            if (quoteParas[quoteParas.length - 1].length > 0) {
+              quoteParas.push([]);
+            }
+          } else {
+            quoteParas[quoteParas.length - 1].push(quoteText);
+          }
+          i += 1;
+        }
+        i -= 1;
+        const bq = el("blockquote");
+        for (const paraParts of quoteParas) {
+          if (paraParts.length === 0) continue;
+          const p = el("p");
+          appendInlineMarkdown(p, paraParts.join(" "));
+          bq.appendChild(p);
+        }
+        if (bq.childNodes.length > 0) {
+          container.appendChild(bq);
+        }
       } else if (/^[-*]\s+/.test(line.trim())) {
         if (!currentList || currentList.tagName !== "UL") {
           closeList();
           currentList = el("ul");
         }
-        const li = el("li");
-        const itemText = line.trim().replace(/^[-*]\s+(?:\[\s*\]\s+)?/, "");
-        appendInlineMarkdown(li, itemText);
-        currentList.appendChild(li);
+        const trimmed = line.trim();
+        const taskMatch = /^[-*]\s+\[([ xX])\]\s+(.*)$/.exec(trimmed);
+        if (taskMatch) {
+          const checked = taskMatch[1].toLowerCase() === "x";
+          const textSpan = el("span", { className: "checklist-text" });
+          appendInlineMarkdown(textSpan, taskMatch[2]);
+          const li = el("li", { className: "checklist-item" }, [
+            el(
+              "span",
+              {
+                className: checked
+                  ? "checklist-marker is-checked"
+                  : "checklist-marker",
+                "aria-hidden": "true",
+              },
+              [checked ? "[x]" : "[ ]"],
+            ),
+            el("span", { className: "sr-only" }, [
+              checked ? "Completed: " : "Pending: ",
+            ]),
+            textSpan,
+          ]);
+          currentList.appendChild(li);
+        } else {
+          const li = el("li");
+          const itemText = trimmed.replace(/^[-*]\s+/, "");
+          appendInlineMarkdown(li, itemText);
+          currentList.appendChild(li);
+        }
       } else if (/^\d+\.\s+/.test(line.trim())) {
         if (!currentList || currentList.tagName !== "OL") {
           closeList();
@@ -1423,8 +1645,24 @@
     return tocItems;
   }
 
+  function setActiveTocSlug(slug) {
+    if (!guideTocEl) return;
+    const links = guideTocEl.querySelectorAll("a.toc-link");
+    for (const link of links) {
+      if (link.getAttribute("href") === "#" + slug) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    }
+  }
+
   function renderGuideProse(guide) {
     if (!guideReaderEl || !guideTocEl) return;
+    if (activeTocObserver) {
+      activeTocObserver.disconnect();
+      activeTocObserver = null;
+    }
     activeGuideId = guide.id;
 
     const prose = el("div", { className: "reader-prose" });
@@ -1464,19 +1702,39 @@
     guideReaderEl.replaceChildren(prose);
 
     guideTocEl.replaceChildren(
-      ...tocItems.map((t) =>
-        el("li", null, [
-          el(
-            "a",
-            {
-              href: "#" + t.slug,
-              className: t.level === 3 ? "toc-link toc-link-h3" : "toc-link",
-            },
-            [t.text],
-          ),
-        ]),
-      ),
+      ...tocItems.map((t, idx) => {
+        const linkAttrs = {
+          href: "#" + t.slug,
+          className: t.level === 3 ? "toc-link toc-link-h3" : "toc-link",
+        };
+        if (idx === 0) linkAttrs["aria-current"] = "location";
+        const link = el("a", linkAttrs, [t.text]);
+        link.addEventListener("click", () => setActiveTocSlug(t.slug));
+        return el("li", null, [link]);
+      }),
     );
+
+    if ("IntersectionObserver" in window && tocItems.length > 0) {
+      const headings = Array.from(prose.querySelectorAll("h2[id], h3[id]"));
+      if (headings.length > 0) {
+        activeTocObserver = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((entry) => entry.isIntersecting)
+              .sort(
+                (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
+              );
+            if (visible[0] && visible[0].target && visible[0].target.id) {
+              setActiveTocSlug(visible[0].target.id);
+            }
+          },
+          { rootMargin: "-90px 0px -65% 0px", threshold: 0 },
+        );
+        for (const h of headings) {
+          activeTocObserver.observe(h);
+        }
+      }
+    }
   }
 
   function renderGuideList() {
@@ -1522,6 +1780,9 @@
       btn.addEventListener("click", () => {
         renderGuideProse(g);
         renderGuideList();
+        if (currentMode === "guides") {
+          syncUrlHash("guides", g.id);
+        }
       });
       return el("li", null, [btn]);
     });
@@ -1545,10 +1806,14 @@
       if (guideRoleSelect) guideRoleSelect.value = "all";
       if (guideCatSelect) guideCatSelect.value = "all";
     }
-    switchMode("guides");
+    switchMode("guides", { updateHash: false });
     renderGuideProse(found);
     renderGuideList();
-    guideReaderEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+    syncUrlHash("guides", found.id);
+    guideReaderEl?.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "start",
+    });
   }
 
   guideSearchInput?.addEventListener("input", renderGuideList);
@@ -1717,6 +1982,74 @@
   rulesSuite?.addEventListener("change", renderRulesCatalog);
   rulesSev?.addEventListener("change", renderRulesCatalog);
 
+  /* ================= KEYBOARD SEARCH SHORTCUT & HASH STATE ================= */
+  const crosswalkSearchInput = document.getElementById("crosswalk-search");
+  const modeSearchInputs = {
+    guides: guideSearchInput,
+    standards: crosswalkSearchInput,
+    rules: rulesSearch,
+  };
+
+  document.addEventListener("keydown", (e) => {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Escape") {
+      const active = document.activeElement;
+      if (active === guideSearchInput && guideSearchInput.value) {
+        e.preventDefault();
+        guideSearchInput.value = "";
+        renderGuideList();
+        announce("Cleared guide search.");
+      } else if (active === crosswalkSearchInput && crosswalkSearchInput.value) {
+        e.preventDefault();
+        crosswalkSearchInput.value = "";
+        renderCrosswalk("");
+        announce("Cleared crosswalk filter.");
+      } else if (active === rulesSearch && rulesSearch.value) {
+        e.preventDefault();
+        rulesSearch.value = "";
+        renderRulesCatalog();
+        announce("Cleared rules search.");
+      }
+      return;
+    }
+
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (currentMode === "workbench") return;
+    const searchEl = modeSearchInputs[currentMode];
+    if (!searchEl) return;
+
+    const target = e.target;
+    if (
+      target instanceof Element &&
+      (target.matches("input, textarea, select") ||
+        target.isContentEditable ||
+        Boolean(target.closest("[contenteditable]")))
+    ) {
+      return;
+    }
+    e.preventDefault();
+    searchEl.focus();
+    searchEl.select();
+  });
+
+  function applyHashState(hashStr) {
+    const parsed = parseStateHash(hashStr);
+    if (!parsed) return false;
+    if (parsed.guide) {
+      const found = DATA.guides.find((g) => g.id === parsed.guide);
+      if (found) {
+        renderGuideProse(found);
+        renderGuideList();
+      }
+    }
+    switchMode(parsed.mode, { updateHash: false, announce: false });
+    return true;
+  }
+
+  window.addEventListener("hashchange", () => {
+    applyHashState(window.location.hash);
+  });
+
   /* ================= INITIAL HYDRATION ================= */
   const statGuides = document.getElementById("stat-guides");
   const statRules = document.getElementById("stat-rules");
@@ -1745,4 +2078,7 @@
   renderGuideList();
   renderStandardsTab();
   renderRulesCatalog();
+
+  applyHashState(window.location.hash);
+  isHydrating = false;
 })();

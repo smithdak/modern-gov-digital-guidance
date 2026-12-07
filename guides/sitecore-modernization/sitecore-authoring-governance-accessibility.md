@@ -18,8 +18,11 @@ Use this operational playbook to stop WCAG 2.1/2.2 Level AA accessibility defect
 
 ## Recommended Operating Model & Implementation
 
-1. **Enforce Structural Accessibility Inside CMS Templates:** Do not rely on editor memory alone. Engineer accessibility constraints directly into Sitecore templates and Content SDK components:
+1. **Enforce Structural Accessibility & Media Hygiene Inside CMS Templates:** Do not rely on editor memory alone. Engineer accessibility and layout-stability constraints directly into Sitecore templates and Content SDK components:
    - Require non-empty `Alt Text` (or an explicit `Is Decorative` boolean toggle that outputs `alt=""`) on every Media/Image field template and enforce a rendering guard (`SC-014`).
+   - Propagate intrinsic image dimensions (`width` and `height` from Sitecore Media Library metadata) to rendered `<img>` / `<Image>` tags to prevent Cumulative Layout Shift (`CLS <= 0.1`); load above-the-fold LCP hero media eagerly (`fetchpriority="high"`) while applying `loading="lazy"` strictly to below-the-fold media.
+   - Govern inline `<svg>` assets in component templates: require `role="img"` plus an explicit `<title>` (or `aria-label`) for informative graphics, and enforce `aria-hidden="true"` + `focusable="false"` for purely decorative icons.
+   - Ban unmuted autoplay `<video>` / `<audio>` components in CMS templates and RTE embeds (`WCAG-022`), requiring explicit user-initiated playback controls, captions, and transcripts.
    - Expose semantic heading-level selectors (`h2`, `h3`, `h4`) bounded to valid hierarchy slots rather than letting editors drop `<h1>` inside rich-text body blocks (`WCAG-006`).
    - Strip dangerous Rich-Text Editor (RTE) toolbar actions: remove arbitrary inline font-color pickers (which break `4.5:1` contrast `WCAG-012`), inline `style` attributes, nested layout tables, and `<marquee>`/`<blink>` tags.
 2. **Require Accessible Link & Document Workflows:** Add Sitecore workflow validation rules flagging generic link labels ("click here", "read more" — `WCAG-019`) and blocking publication of untagged PDFs unless accompanied by an accessible HTML equivalent or verified PDF/UA remediation record.
@@ -30,6 +33,7 @@ Use this operational playbook to stop WCAG 2.1/2.2 Level AA accessibility defect
 
 - **Text Baked Into Promotional Images:** Uploading jackpot or announcement graphics containing embedded text with empty or filename alt text (`banner_final_v3.jpg`) fails WCAG 1.1.1 and 1.4.5 immediately.
 - **Unrestricted Full-Toolbar Rich Text Editors:** Giving authors unrestricted HTML/color controls inevitably introduces `2.1:1` yellow-on-white callouts and broken ARIA markup within weeks of launch.
+- **Autoplaying Unmuted Media & Missing Image Dimensions:** Embedding unmuted `<video autoplay>` campaigns (`WCAG-022`) disrupts screen-reader audio, while omitting `width`/`height` on authored images causes severe CLS jumps on mobile citizen portals.
 - **Uploading Scanned Image PDFs as Official Notices:** Publishing image-only PDFs without OCR, tag trees, or HTML pages violates DOJ ADA Title II and CA AB 434 / SIMM 25B certification requirements.
 
 ## Cross-Functional Team & Stakeholder Alignment
@@ -52,7 +56,8 @@ Maintained artifacts include the serialized Sitecore RTE/validator `.module.json
 
 ## Verification & Readiness Checklist
 
-- [ ] Every image template enforces required `Alt Text` or explicit `Is Decorative` flag (`SC-014`).
+- [ ] Every image template enforces required `Alt Text` or explicit `Is Decorative` flag (`SC-014`), outputs intrinsic `width`/`height` dimensions, and restricts `loading="lazy"` to below-the-fold media.
+- [ ] Inline `<svg>` icons use `aria-hidden="true"` when decorative or `role="img"` + `<title>` when informative, and unmuted autoplay media is blocked (`WCAG-022`).
 - [ ] Rich-Text Editor profiles disable arbitrary color pickers, raw script injection, and layout tables.
 - [ ] Workflow validator warns/blocks generic link labels and untagged PDF uploads.
 - [ ] Communications staff completed quarterly WCAG 2.2 AA authoring training with quick-reference guide.

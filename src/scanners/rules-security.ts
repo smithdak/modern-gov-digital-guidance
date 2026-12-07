@@ -55,7 +55,7 @@ export const SECURITY_RULES: ScannerRuleDefinition[] = [
     title: "DOM XSS Sink Without Sanitization",
     severity: "critical",
     description:
-      "Direct assignment to innerHTML/outerHTML, document.write, insertAdjacentHTML, or dangerouslySetInnerHTML creates stored/reflected XSS risk.",
+      "Direct assignment to innerHTML/outerHTML, document.write/writeln, insertAdjacentHTML, createContextualFragment, or dangerouslySetInnerHTML creates stored/reflected XSS risk.",
     remediation:
       "Construct DOM nodes via createElement/textContent or sanitize untrusted HTML with a strict allowlist sanitizer (e.g., DOMPurify.sanitize).",
     cwe: "CWE-79",
@@ -66,12 +66,12 @@ export const SECURITY_RULES: ScannerRuleDefinition[] = [
     guideId: "nextjs-app-router-isr-preview-security",
     fileExtensions: CODE_EXTS,
     keepWhenSummary:
-      "Line invokes innerHTML=, outerHTML=, document.write(, insertAdjacentHTML(, or dangerouslySetInnerHTML.",
+      "Line invokes innerHTML=, outerHTML=, document.write(, document.writeln(, insertAdjacentHTML(, createContextualFragment(, or dangerouslySetInnerHTML.",
     dropWhenSummary:
       "Line is a comment, uses DOMPurify.sanitize / sanitizeHtml, or clears empty string literal.",
     mode: "line",
     keepWhen: (ctx: RulePredicateContext): boolean =>
-      /\.(innerHTML|outerHTML)\s*=|\bdocument\.write\s*\(|\binsertAdjacentHTML\s*\(|\bdangerouslySetInnerHTML\b/.test(
+      /\.(innerHTML|outerHTML)\s*=|\bdocument\.write(?:ln)?\s*\(|\binsertAdjacentHTML\s*\(|\bcreateContextualFragment\s*\(|\bdangerouslySetInnerHTML\b/.test(
         ctx.line,
       ),
     dropWhen: (ctx: RulePredicateContext): boolean =>
@@ -337,9 +337,9 @@ export const SECURITY_RULES: ScannerRuleDefinition[] = [
     title: "Weak Content-Security-Policy (unsafe-eval / unsafe-inline / wildcard)",
     severity: "high",
     description:
-      "Permitting unsafe-eval, unsafe-inline in script-src, or wildcard script-src * neutralizes browser XSS and defacement defenses.",
+      "Permitting unsafe-eval, unsafe-hashes, unsafe-inline in script-src, data: script-src, or wildcard script-src * neutralizes browser XSS and defacement defenses.",
     remediation:
-      "Use nonce- or hash-based CSP directives for scripts and restrict frame-ancestors to explicit trusted authoring origins.",
+      "Use nonce- or hash-based CSP directives for scripts without unsafe-eval/unsafe-hashes/data: and restrict frame-ancestors to explicit trusted authoring origins.",
     cwe: "CWE-693",
     owaspAsvs: "V14.4.3",
     nist80053: ["SC-18", "SI-10"],
@@ -348,19 +348,20 @@ export const SECURITY_RULES: ScannerRuleDefinition[] = [
     guideId: "nextjs-app-router-isr-preview-security",
     fileExtensions: [...CODE_EXTS, ".json", ".config", ".yaml", ".yml"],
     keepWhenSummary:
-      "Content-Security-Policy string includes 'unsafe-eval', script-src 'unsafe-inline', or script-src *.",
+      "Content-Security-Policy string includes 'unsafe-eval', 'unsafe-hashes', script-src 'unsafe-inline', script-src *, or script-src data:.",
     dropWhenSummary:
-      "Line is a comment or uses nonce-/strict-dynamic without unsafe-eval.",
+      "Line is a comment or uses nonce-/strict-dynamic without unsafe-eval, unsafe-hashes, or script-src data:.",
     mode: "line",
     keepWhen: (ctx: RulePredicateContext): boolean =>
       /Content-Security-Policy/i.test(ctx.line) &&
-      /('unsafe-eval'|script-src[^;]*'unsafe-inline'|script-src[^;]*\s\*)/i.test(
+      /('unsafe-eval'|'unsafe-hashes'|script-src[^;]*'unsafe-inline'|script-src[^;]*\s\*|script-src[^;]*\bdata:)/i.test(
         ctx.line,
       ),
     dropWhen: (ctx: RulePredicateContext): boolean =>
       isRuleDefinitionFile(ctx.filePath) ||
       isNonExecutableLine(ctx.line) ||
-      (/'nonce-/.test(ctx.line) && !/'unsafe-eval'/i.test(ctx.line)),
+      (/'nonce-/.test(ctx.line) &&
+        !/'unsafe-eval'|'unsafe-hashes'|script-src[^;]*\bdata:/i.test(ctx.line)),
   },
   {
     id: "SEC-011",

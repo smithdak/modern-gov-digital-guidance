@@ -187,7 +187,7 @@ async function runCdpDomProbe(
 
     // Probe real keyboard :focus-visible styling using CDP Tab key events
     const focusMissingTargets: Array<{ tag: string; label: string }> = [];
-    for (let step = 0; step < 6; step += 1) {
+    for (let step = 0; step < 10; step += 1) {
       await send("Input.dispatchKeyEvent", {
         type: "keyDown",
         key: "Tab",

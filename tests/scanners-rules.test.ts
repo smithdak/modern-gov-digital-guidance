@@ -442,5 +442,41 @@ describe("45 Static Scanner Rules (Security 18 + Infra 12 + Sitecore 15)", () =>
     );
     assert.ok(dockerProd.findings.some((f) => f.ruleId === "INF-005"));
     assert.ok(dockerProd.findings.some((f) => f.ruleId === "INF-006"));
+
+    // SEC-001 catches document.writeln and createContextualFragment under sanitization guards
+    for (const xssBad of [
+      "document.writeln(userHtml);",
+      "const frag = range.createContextualFragment(userHtml);",
+    ]) {
+      const res = scanSingleFileContent("app/render.ts", xssBad, ["security"]);
+      assert.ok(res.findings.some((f) => f.ruleId === "SEC-001"), `Expected SEC-001 on ${xssBad}`);
+    }
+    for (const xssSafe of [
+      "document.writeln(DOMPurify.sanitize(userHtml));",
+      "const frag = range.createContextualFragment(DOMPurify.sanitize(userHtml));",
+      "// range.createContextualFragment(userHtml);",
+    ]) {
+      const res = scanSingleFileContent("app/render.ts", xssSafe, ["security"]);
+      assert.equal(res.findings.filter((f) => f.ruleId === "SEC-001").length, 0, `Expected SEC-001 suppression on ${xssSafe}`);
+    }
+
+    // SEC-010 catches 'unsafe-hashes' and script-src data: even when 'nonce-...' is present
+    for (const cspBad of [
+      `"Content-Security-Policy": "default-src 'self'; script-src 'unsafe-hashes'"`,
+      `"Content-Security-Policy": "default-src 'self'; script-src 'nonce-abc123' 'unsafe-hashes'"`,
+      `"Content-Security-Policy": "default-src 'self'; script-src 'self' data:"`,
+      `"Content-Security-Policy": "default-src 'self'; script-src 'nonce-abc123' data:"`,
+    ]) {
+      const res = scanSingleFileContent("src/headers.ts", cspBad, ["security"]);
+      assert.ok(res.findings.some((f) => f.ruleId === "SEC-010"), `Expected SEC-010 on ${cspBad}`);
+    }
+    for (const cspSafe of [
+      `"Content-Security-Policy": "default-src 'self'; script-src 'nonce-abc123'"`,
+      `"Content-Security-Policy": "default-src 'self'; script-src 'nonce-abc123' 'unsafe-inline'"`,
+      `"Content-Security-Policy": "default-src 'self'; img-src 'self' data:; script-src 'nonce-abc123'"`,
+    ]) {
+      const res = scanSingleFileContent("src/headers.ts", cspSafe, ["security"]);
+      assert.equal(res.findings.filter((f) => f.ruleId === "SEC-010").length, 0, `Expected SEC-010 suppression on ${cspSafe}`);
+    }
   });
 });

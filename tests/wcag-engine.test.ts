@@ -139,4 +139,118 @@ describe("WCAG 2.1 / 2.2 Mode A Pure-TS CSSOM + DOM + AccName Engine (22 Rules)"
     const unclosedRes = auditHtmlWcagModeA("unclosed.html", unclosedPHtml, { level: "aa" });
     assert.equal(unclosedRes.findings.filter((f) => f.ruleId === "WCAG-012").length, 0);
   });
+
+  it("audits <dialog open> while suppressing closed <dialog> and hidden ancestors, and scopes [inert] strictly to interactive rules", () => {
+    const dialogSubtree =
+      '<input type="text"><button style="width:16px;height:16px;min-width:16px;min-height:16px;border-color:#e2e8f0"></button><div onclick="go()">Tap</div><p style="color:#cbd5e1">Low contrast</p>';
+
+    const closedDialogHtml = CLEAN_HTML.replace(
+      "<h2>Latest Announcement</h2>",
+      `<h2>Latest Announcement</h2><dialog>${dialogSubtree}</dialog>`,
+    );
+    const closedRes = auditHtmlWcagModeA("closed-dialog.html", closedDialogHtml, { level: "aa" });
+    assert.equal(closedRes.findings.length, 0);
+
+    const openDialogHtml = CLEAN_HTML.replace(
+      "<h2>Latest Announcement</h2>",
+      `<h2>Latest Announcement</h2><dialog open>${dialogSubtree}</dialog>`,
+    );
+    const openRes = auditHtmlWcagModeA("open-dialog.html", openDialogHtml, { level: "aa" });
+    for (const ruleId of ["WCAG-007", "WCAG-008", "WCAG-009", "WCAG-012", "WCAG-013", "WCAG-014"]) {
+      assert.ok(
+        openRes.findings.some((f) => f.ruleId === ruleId),
+        `Expected active <dialog open> to audit and trigger ${ruleId}`,
+      );
+    }
+
+    const hiddenAncestors = [
+      `<div hidden>${dialogSubtree}</div>`,
+      `<div style="display: none">${dialogSubtree}</div>`,
+      `<div style="visibility: hidden">${dialogSubtree}</div>`,
+      `<div aria-hidden="true">${dialogSubtree}</div>`,
+      `<div class="sr-only">${dialogSubtree}</div>`,
+      `<div class="visually-hidden">${dialogSubtree}</div>`,
+    ];
+    for (const snippet of hiddenAncestors) {
+      const html = CLEAN_HTML.replace(
+        "<h2>Latest Announcement</h2>",
+        `<h2>Latest Announcement</h2>${snippet}`,
+      );
+      const res = auditHtmlWcagModeA("hidden-ancestor.html", html, { level: "aa" });
+      assert.equal(res.findings.length, 0, `Expected hidden ancestor to suppress findings: ${snippet}`);
+    }
+
+    const inertHtml = CLEAN_HTML.replace(
+      "<h2>Latest Announcement</h2>",
+      `<h2>Latest Announcement</h2><section inert>${dialogSubtree}</section>`,
+    );
+    const inertRes = auditHtmlWcagModeA("inert-section.html", inertHtml, { level: "aa" });
+    for (const interactiveId of ["WCAG-007", "WCAG-008", "WCAG-009", "WCAG-014"]) {
+      assert.ok(
+        !inertRes.findings.some((f) => f.ruleId === interactiveId),
+        `Expected [inert] ancestor to suppress interactive rule ${interactiveId}`,
+      );
+    }
+    for (const contrastId of ["WCAG-012", "WCAG-013"]) {
+      assert.ok(
+        inertRes.findings.some((f) => f.ruleId === contrastId),
+        `Expected visible [inert] section to still run contrast rule ${contrastId}`,
+      );
+    }
+  });
+
+  it("detects outline-width: 0 / outline-style: none (WCAG-011), scroll-behavior: smooth (WCAG-021), and article/tr/td clickables (WCAG-009)", () => {
+    for (const focusCss of [
+      "outline-width: 0;",
+      "outline-width: 0px;",
+      "outline-style: none;",
+    ]) {
+      const focusHtml = CLEAN_HTML.replace("outline: 2px solid var(--accent);", focusCss);
+      const focusRes = auditHtmlWcagModeA("focus.html", focusHtml, { level: "aa" });
+      assert.ok(
+        focusRes.findings.some((f) => f.ruleId === "WCAG-011"),
+        `Expected WCAG-011 for "${focusCss}"`,
+      );
+
+      const replacedFocusHtml = CLEAN_HTML.replace(
+        "outline: 2px solid var(--accent);",
+        `${focusCss} box-shadow: 0 0 0 2px #1d4ed8;`,
+      );
+      const replacedRes = auditHtmlWcagModeA("focus-ok.html", replacedFocusHtml, { level: "aa" });
+      assert.equal(replacedRes.findings.filter((f) => f.ruleId === "WCAG-011").length, 0);
+    }
+
+    const smoothOnlyHtml = CLEAN_HTML.replace(
+      "button { min-width: 44px; min-height: 44px; border-color: var(--border); transition: opacity 150ms ease; }",
+      "html { scroll-behavior: smooth; } button { min-width: 44px; min-height: 44px; border-color: var(--border); }",
+    ).replace(
+      "@media (prefers-reduced-motion: reduce) { button { transition: none; } }",
+      "",
+    );
+    const smoothBadRes = auditHtmlWcagModeA("smooth-bad.html", smoothOnlyHtml, { level: "aaa" });
+    assert.ok(smoothBadRes.findings.some((f) => f.ruleId === "WCAG-021"));
+
+    const smoothSafeHtml = smoothOnlyHtml.replace(
+      "</style>",
+      "@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }\n  </style>",
+    );
+    const smoothSafeRes = auditHtmlWcagModeA("smooth-ok.html", smoothSafeHtml, { level: "aaa" });
+    assert.equal(smoothSafeRes.findings.filter((f) => f.ruleId === "WCAG-021").length, 0);
+
+    for (const tagSnippet of [
+      '<article onclick="selectCard()">Card</article>',
+      '<table><thead><tr><th scope="col">A</th></tr></thead><tbody><tr onclick="openRow()"><td>Row</td></tr></tbody></table>',
+      '<table><thead><tr><th scope="col">A</th></tr></thead><tbody><tr><td onclick="openCell()">Cell</td></tr></tbody></table>',
+    ]) {
+      const clickHtml = CLEAN_HTML.replace(
+        "<h2>Latest Announcement</h2>",
+        `<h2>Latest Announcement</h2>${tagSnippet}`,
+      );
+      const clickRes = auditHtmlWcagModeA("clickable.html", clickHtml, { level: "a" });
+      assert.ok(
+        clickRes.findings.some((f) => f.ruleId === "WCAG-009"),
+        `Expected WCAG-009 for ${tagSnippet}`,
+      );
+    }
+  });
 });

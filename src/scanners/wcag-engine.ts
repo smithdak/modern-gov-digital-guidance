@@ -502,7 +502,9 @@ function parseCssRules(cssText: string): {
         const decls = parseDeclarations(body);
         if (
           (decls.transition && decls.transition !== "none") ||
-          (decls.animation && decls.animation !== "none")
+          (decls.animation && decls.animation !== "none") ||
+          (decls["scroll-behavior"] &&
+            decls["scroll-behavior"].toLowerCase() === "smooth")
         ) {
           if (!/prefers-reduced-motion/.test(mediaQuery)) {
             hasMotionDeclarations = true;
@@ -839,11 +841,32 @@ function isLevelIncluded(ruleLevel: WcagLevel, targetLevel: WcagLevel): boolean 
   return rank[ruleLevel] <= rank[targetLevel];
 }
 
-function isVisuallyHidden(node: HtmlNode, style: Record<string, string>): boolean {
-  const cls = node.attrs.class ?? "";
-  if (/\b(sr-only|visually-hidden)\b/.test(cls)) return true;
-  if (style.display === "none" || style.visibility === "hidden") return true;
-  if ("hidden" in node.attrs) return true;
+function isVisuallyHidden(
+  node: HtmlNode,
+  styleCache: Map<HtmlNode, Record<string, string>>,
+): boolean {
+  let cur: HtmlNode | null = node;
+  while (cur && cur.tag !== "#document") {
+    if (cur.attrs["aria-hidden"] === "true") return true;
+    if ("hidden" in cur.attrs) return true;
+    if (cur.tag === "dialog" && !("open" in cur.attrs)) return true;
+    const cls = cur.attrs.class ?? "";
+    if (/\b(sr-only|visually-hidden)\b/.test(cls)) return true;
+    const st = styleCache.get(cur);
+    if (st && (st.display === "none" || st.visibility === "hidden")) {
+      return true;
+    }
+    cur = cur.parent;
+  }
+  return false;
+}
+
+function hasWcagInertAncestor(node: HtmlNode): boolean {
+  let cur: HtmlNode | null = node;
+  while (cur && cur.tag !== "#document") {
+    if ("inert" in cur.attrs) return true;
+    cur = cur.parent;
+  }
   return false;
 }
 
@@ -1048,20 +1071,27 @@ export function auditHtmlWcagModeA(
   for (const rule of cssom.rules) {
     if (/:focus\b|:focus-visible\b/.test(rule.selector)) {
       const outline = (rule.declarations.outline ?? "").toLowerCase();
+      const outlineWidth = (rule.declarations["outline-width"] ?? "").toLowerCase();
+      const outlineStyle = (rule.declarations["outline-style"] ?? "").toLowerCase();
       const hasReplacement = Boolean(
         rule.declarations["box-shadow"] ||
           rule.declarations["border-color"] ||
           rule.declarations["background-color"],
       );
-      if (
-        (outline === "none" || outline === "0" || outline === "0px") &&
-        !hasReplacement
-      ) {
+      const suppressedProp =
+        outline === "none" || outline === "0" || outline === "0px"
+          ? `outline: ${outline}`
+          : outlineWidth === "0" || outlineWidth === "0px"
+            ? `outline-width: ${outlineWidth}`
+            : outlineStyle === "none"
+              ? `outline-style: ${outlineStyle}`
+              : null;
+      if (suppressedProp && !hasReplacement) {
         addFinding(
           "WCAG-011",
           1,
           `Focus selector "${rule.selector}" removes outline without providing a visible replacement focus indicator.`,
-          `${rule.selector} { outline: ${outline}; }`,
+          `${rule.selector} { ${suppressedProp}; }`,
         );
       }
     }
@@ -1072,7 +1102,7 @@ export function auditHtmlWcagModeA(
     addFinding(
       "WCAG-021",
       1,
-      "CSS transitions or animations declared without an @media (prefers-reduced-motion: reduce) safeguard.",
+      "CSS transitions, animations, or smooth scrolling declared without an @media (prefers-reduced-motion: reduce) safeguard.",
       "<style>",
     );
   }
@@ -1091,8 +1121,8 @@ export function auditHtmlWcagModeA(
 
   for (const el of allElements) {
     const style = styleCache.get(el) ?? {};
-    const hidden =
-      el.attrs["aria-hidden"] === "true" || isVisuallyHidden(el, style);
+    const hidden = isVisuallyHidden(el, styleCache);
+    const inert = hasWcagInertAncestor(el);
 
     // WCAG-003: Image alt text
     if (el.tag === "img" && el.attrs["aria-hidden"] !== "true" && el.attrs.role !== "presentation" && el.attrs.role !== "none") {
@@ -1135,7 +1165,7 @@ export function auditHtmlWcagModeA(
       el.tag === "select" ||
       el.tag === "textarea"
     ) {
-      if (!hidden) {
+      if (!hidden && !inert) {
         const accName = computeAccName(el, idMap, labelForMap);
         if (!accName) {
           addFinding(
@@ -1151,6 +1181,7 @@ export function auditHtmlWcagModeA(
     // WCAG-008: Interactive controls accessible name
     if (
       !hidden &&
+      !inert &&
       (el.tag === "button" ||
         (el.tag === "a" && "href" in el.attrs) ||
         el.attrs.role === "button" ||
@@ -1177,7 +1208,11 @@ export function auditHtmlWcagModeA(
 
     // WCAG-009: Non-semantic clickable elements
     if (
-      ["div", "span", "p", "li", "section"].includes(el.tag) &&
+      !hidden &&
+      !inert &&
+      ["div", "span", "p", "li", "section", "article", "tr", "td"].includes(
+        el.tag,
+      ) &&
       "onclick" in el.attrs
     ) {
       const hasRole = Boolean(el.attrs.role);
@@ -1266,6 +1301,7 @@ export function auditHtmlWcagModeA(
     // WCAG-014: Target size minimum 24x24px (WCAG 2.2 SC 2.5.8)
     if (
       !hidden &&
+      !inert &&
       (el.tag === "button" ||
         el.attrs.role === "button" ||
         (el.tag === "input" &&

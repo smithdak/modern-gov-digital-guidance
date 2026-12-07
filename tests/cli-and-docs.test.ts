@@ -225,6 +225,28 @@ describe("Compiled CLI, Manifest Parity & Offline Docs Integrity", () => {
     assert.ok(html.includes('id="tool-doctor"'));
     assert.ok(html.includes('id="doc-dropzone"'));
     assert.ok(html.includes('id="doc-file-input"'));
+    // Modern Web Platform & Accessibility Primitives
+    assert.ok(html.includes('<meta name="color-scheme" content="light dark">'));
+    assert.ok(html.includes('<meta name="theme-color"'));
+    assert.ok(html.includes('aria-controls="panel-guides"'));
+    assert.ok(html.includes('enterkeyhint="search"'));
+    assert.ok(html.includes('autocomplete="off"'));
+    assert.ok(html.includes('id="status-toast"'));
+    const toastMatch = html.match(/<div[^>]*id="status-toast"[^>]*>/);
+    assert.ok(toastMatch && toastMatch[0].includes('aria-hidden="true"'));
+    assert.ok(!/role="status"|aria-live/.test(toastMatch[0]));
+    assert.ok(css.includes("scroll-padding-top:"));
+    assert.ok(css.includes("scrollbar-gutter: stable"));
+    assert.ok(css.includes("forced-colors: active"));
+    assert.ok(css.includes("[hidden]"));
+    assert.ok(css.includes("field-sizing: content"));
+    assert.ok(printCss.includes("content-visibility: visible"));
+    assert.ok(appJs.includes('className: "checklist-text"'));
+    assert.ok(appJs.includes("appendInlineMarkdown(textSpan"));
+    const checklistCssMatch = css.match(/\.checklist-text\s*\{[^}]*\}/);
+    assert.ok(checklistCssMatch);
+    assert.ok(checklistCssMatch[0].includes("min-width: 0"));
+    assert.ok(checklistCssMatch[0].includes("overflow-wrap: anywhere"));
 
     // Execute browser bundle in vm and verify exact computational parity with Node TS engines & compiled CLI across ALL 5 engines
     const sandbox: Record<string, unknown> = { window: {} };
