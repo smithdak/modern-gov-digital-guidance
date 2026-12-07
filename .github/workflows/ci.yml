@@ -13,6 +13,7 @@ permissions:
 jobs:
   preflight-and-scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       DISABLE_TELEMETRY: "1"
     steps:

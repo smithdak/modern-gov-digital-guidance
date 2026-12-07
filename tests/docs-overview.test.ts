@@ -274,31 +274,57 @@ async function openCdpSession(
   initialViewport: { width: number; height: number },
 ): Promise<CdpSession> {
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "mgd-overview-cdp-"));
+  const requestedPort = 9500 + Math.floor(Math.random() * 400);
+  const childEnv = { ...process.env };
+  delete childEnv.DBUS_SESSION_BUS_ADDRESS;
   const child = spawn(
     browserBinary,
     [
       "--headless=new",
       "--disable-gpu",
       "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
       "--disable-extensions",
       "--disable-background-networking",
+      "--disable-crash-reporter",
+      "--disable-breakpad",
+      "--no-first-run",
+      "--no-default-browser-check",
       "--hide-scrollbars",
-      "--remote-debugging-port=0",
+      `--remote-debugging-port=${requestedPort}`,
       `--user-data-dir=${profileDir}`,
       `--window-size=${initialViewport.width},${initialViewport.height}`,
       "about:blank",
     ],
-    { stdio: ["ignore", "ignore", "pipe"] },
+    {
+      stdio: ["ignore", "ignore", "pipe"],
+      detached: process.platform !== "win32",
+      env: childEnv,
+    },
   );
 
   const cleanupProcess = (): void => {
     try {
+      child.stderr?.removeAllListeners();
       child.stderr?.destroy();
     } catch {
       // ignore
     }
+    if (process.platform !== "win32" && child.pid) {
+      try {
+        process.kill(-child.pid, "SIGKILL");
+      } catch {
+        // ignore if already exited
+      }
+    }
     try {
-      if (child.exitCode === null) child.kill();
+      if (child.exitCode === null) child.kill("SIGKILL");
+    } catch {
+      // ignore
+    }
+    try {
+      child.unref();
     } catch {
       // ignore
     }
@@ -312,43 +338,52 @@ async function openCdpSession(
   let ws: WebSocket | null = null;
 
   try {
-    const port = await new Promise<number>((resolve, reject) => {
-      let stderrBuf = "";
-      const timer = setTimeout(() => {
-        reject(new Error(`Timed out waiting for Chromium DevTools port: ${stderrBuf}`));
-      }, 8000);
-      child.once("exit", (code) => {
-        clearTimeout(timer);
-        reject(new Error(`Chromium exited early with code ${String(code)}: ${stderrBuf}`));
-      });
-      child.stderr?.on("data", (chunk: Buffer) => {
-        stderrBuf += chunk.toString("utf8");
-        const match = /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//.exec(stderrBuf);
-        if (match && match[1]) {
-          clearTimeout(timer);
-          resolve(Number(match[1]));
-        }
-      });
+    let stderrBuf = "";
+    let portFromStderr: number | null = null;
+    let earlyExitError: Error | null = null;
+    child.once("exit", (code) => {
+      if (portFromStderr === null) {
+        earlyExitError = new Error(
+          `Chromium exited early with code ${String(code)}: ${stderrBuf}`,
+        );
+      }
+    });
+    child.stderr?.on("data", (chunk: Buffer) => {
+      stderrBuf += chunk.toString("utf8");
+      const match = /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//.exec(stderrBuf);
+      if (match && match[1]) {
+        portFromStderr = Number(match[1]);
+      }
     });
 
     let pageWsUrl: string | null = null;
-    for (let attempt = 0; attempt < 20; attempt += 1) {
-      const listRes = await fetch(`http://127.0.0.1:${port}/json/list`);
-      if (listRes.ok) {
-        const targets = (await listRes.json()) as Array<{
-          type?: string;
-          webSocketDebuggerUrl?: string;
-        }>;
-        const page = targets.find((t) => t.type === "page" && t.webSocketDebuggerUrl);
-        if (page?.webSocketDebuggerUrl) {
-          pageWsUrl = page.webSocketDebuggerUrl;
-          break;
+    for (let attempt = 0; attempt < 120; attempt += 1) {
+      if (earlyExitError) throw earlyExitError;
+      const probePort = portFromStderr ?? requestedPort;
+      try {
+        const listRes = await fetch(`http://127.0.0.1:${probePort}/json/list`, {
+          signal: AbortSignal.timeout(1500),
+        });
+        if (listRes.ok) {
+          const targets = (await listRes.json()) as Array<{
+            type?: string;
+            webSocketDebuggerUrl?: string;
+          }>;
+          const page = targets.find((t) => t.type === "page" && t.webSocketDebuggerUrl);
+          if (page?.webSocketDebuggerUrl) {
+            pageWsUrl = page.webSocketDebuggerUrl;
+            break;
+          }
         }
+      } catch {
+        // retry while Chromium initializes
       }
-      await new Promise((r) => setTimeout(r, 100));
+      await new Promise((r) => setTimeout(r, 150));
     }
     if (!pageWsUrl) {
-      throw new Error("Could not find CDP page WebSocket target");
+      throw new Error(
+        `Timed out waiting for Chromium DevTools endpoint on port ${requestedPort}: ${stderrBuf}`,
+      );
     }
 
     const socket = new WebSocket(pageWsUrl);
@@ -920,17 +955,22 @@ describe("Overview Tab & Landing Page UX Acceptance Suite", () => {
     }
   });
 
-  it("loads cleanly in headless Chromium over file:// and http://127.0.0.1, navigates every Overview control, supports keyboard tabs, and maintains 0px overflow", async (t) => {
-    const browserBinary = findLocalChromiumBinary();
-    if (!browserBinary) {
-      t.skip("No local Chromium/Edge binary available for CDP acceptance tests");
-      return;
-    }
+  it(
+    "loads cleanly in headless Chromium over file:// and http://127.0.0.1, navigates every Overview control, supports keyboard tabs, and maintains 0px overflow",
+    { timeout: 45_000 },
+    async (t) => {
+      const browserBinary = findLocalChromiumBinary();
+      if (!browserBinary) {
+        t.skip("No local Chromium/Edge binary available for CDP acceptance tests");
+        return;
+      }
 
-    const server = await startStaticDocsServer();
-    const cdp = await openCdpSession(browserBinary, { width: 1280, height: 800 });
+      let server: Awaited<ReturnType<typeof startStaticDocsServer>> | null = null;
+      let cdp: CdpSession | null = null;
 
-    try {
+      try {
+        server = await startStaticDocsServer();
+        cdp = await openCdpSession(browserBinary, { width: 1280, height: 800 });
       const fileUrl = pathToFileURL(path.join(DOCS_DIR, "index.html")).href;
       const httpUrl = `${server.baseUrl}/index.html`;
 
@@ -1296,22 +1336,28 @@ describe("Overview Tab & Landing Page UX Acceptance Suite", () => {
         `Unexpected console/page errors during browser acceptance suite: ${cdp.getErrors().join("; ")}`,
       );
     } finally {
-      await cdp.close();
-      await server.close();
+      await cdp?.close();
+      await server?.close();
     }
-  });
+  },
+  );
 
-  it("restores Overview mode on browser back hashchange to empty hash while preserving in-page anchors", async (t) => {
-    const browserBinary = findLocalChromiumBinary();
-    if (!browserBinary) {
-      t.skip("No local Chromium/Edge binary available for CDP acceptance tests");
-      return;
-    }
+  it(
+    "restores Overview mode on browser back hashchange to empty hash while preserving in-page anchors",
+    { timeout: 45_000 },
+    async (t) => {
+      const browserBinary = findLocalChromiumBinary();
+      if (!browserBinary) {
+        t.skip("No local Chromium/Edge binary available for CDP acceptance tests");
+        return;
+      }
 
-    const server = await startStaticDocsServer();
-    const cdp = await openCdpSession(browserBinary, { width: 1280, height: 800 });
+      let server: Awaited<ReturnType<typeof startStaticDocsServer>> | null = null;
+      let cdp: CdpSession | null = null;
 
-    try {
+      try {
+        server = await startStaticDocsServer();
+        cdp = await openCdpSession(browserBinary, { width: 1280, height: 800 });
       const httpUrl = `${server.baseUrl}/index.html`;
       await cdp.navigate(httpUrl);
 
@@ -1362,8 +1408,9 @@ describe("Overview Tab & Landing Page UX Acceptance Suite", () => {
       assert.deepEqual(afterBackToRoot.visiblePanels, ["panel-overview"]);
       assert.deepEqual(cdp.getErrors(), []);
     } finally {
-      await cdp.close();
-      await server.close();
+      await cdp?.close();
+      await server?.close();
     }
-  });
+  },
+  );
 });

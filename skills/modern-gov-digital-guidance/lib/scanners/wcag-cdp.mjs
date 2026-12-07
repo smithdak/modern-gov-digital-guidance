@@ -60,27 +60,51 @@ async function runCdpDomProbe(
 )                                     {
   const port = 9300 + Math.floor(Math.random() * 500);
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), "mgd-cdp-"));
+  const childEnv = { ...process.env };
+  delete childEnv.DBUS_SESSION_BUS_ADDRESS;
   const child = spawn(
     browserPath,
     [
       "--headless=new",
       "--disable-gpu",
       "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
       "--disable-extensions",
+      "--disable-crash-reporter",
+      "--disable-breakpad",
+      "--no-first-run",
+      "--no-default-browser-check",
       "--hide-scrollbars",
       `--user-data-dir=${profileDir}`,
       `--remote-debugging-port=${port}`,
       `--window-size=${viewport.width},${viewport.height}`,
       "about:blank",
     ],
-    { stdio: "ignore" },
+    {
+      stdio: "ignore",
+      detached: process.platform !== "win32",
+      env: childEnv,
+    },
   );
 
   const cleanup = ()       => {
+    if (process.platform !== "win32" && child.pid) {
+      try {
+        process.kill(-child.pid, "SIGKILL");
+      } catch {
+        // ignore if already exited
+      }
+    }
     try {
-      child.kill();
+      child.kill("SIGKILL");
     } catch {
       // ignore cleanup error
+    }
+    try {
+      child.unref();
+    } catch {
+      // ignore
     }
     try {
       fs.rmSync(profileDir, { recursive: true, force: true });
@@ -95,7 +119,9 @@ async function runCdpDomProbe(
     for (let attempt = 0; attempt < 25; attempt += 1) {
       await new Promise((r) => setTimeout(r, 150));
       try {
-        const res = await fetch(`http://127.0.0.1:${port}/json/list`);
+        const res = await fetch(`http://127.0.0.1:${port}/json/list`, {
+          signal: AbortSignal.timeout(2000),
+        });
         if (!res.ok) continue;
         const targets = (await res.json())           
                         
