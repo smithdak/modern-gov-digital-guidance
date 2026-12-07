@@ -211,24 +211,31 @@ a:hover {
 .primary-nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
 }
 
+.nav-tablist {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .nav-tab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   min-height: 44px;
-  padding: 8px 14px;
+  min-width: 44px;
+  padding: 8px 12px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background-color: transparent;
   color: var(--ink-secondary);
   font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -336,6 +343,112 @@ h3 {
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--ink-secondary);
+}
+
+/* Overview Landing View */
+.overview-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.overview-hero h2 {
+  margin: 0;
+}
+
+.overview-lead {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--ink-secondary);
+  font-size: 0.96rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.overview-cues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.overview-section {
+  margin-bottom: 24px;
+}
+
+.overview-section > .overview-lead {
+  margin-bottom: 14px;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+
+.overview-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+.overview-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.overview-card-head h3 {
+  margin: 0;
+}
+
+.overview-icon {
+  flex-shrink: 0;
+  color: var(--accent-primary);
+}
+
+.overview-card-actions {
+  margin-top: auto;
+  padding-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.overview-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.step-well {
+  min-width: 0;
+  padding: 14px 16px;
+  background-color: var(--bg-surface-muted);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.step-well h3 {
+  margin: 0;
+}
+
+.step-code {
+  display: block;
+  margin-top: 4px;
+  padding: 8px 10px;
+  background-color: var(--bg-ground);
+  color: var(--ink-primary);
+  border-radius: 6px;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 
 /* Subtabs */
@@ -988,7 +1101,8 @@ code {
     padding: 16px 12px 36px;
   }
 
-  .panel-surface {
+  .panel-surface,
+  .overview-card {
     padding: 14px;
   }
 
@@ -1122,6 +1236,7 @@ code {
   .subtab-bar,
   .upload-zone,
   .action-row,
+  .overview-card-actions,
   .site-footer,
   .guide-list-pane,
   .guide-toc-pane,
@@ -1140,7 +1255,8 @@ code {
     color: #0f172a !important;
   }
 
-  .panel-surface {
+  .panel-surface,
+  .overview-card {
     background-color: #ffffff !important;
     border: 1px solid #94a3b8 !important;
     break-inside: avoid;

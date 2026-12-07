@@ -53,22 +53,28 @@
       </div>
 
       <nav class="primary-nav" aria-label="Primary sections">
-        <button type="button" class="nav-tab is-active" data-mode="workbench" aria-pressed="true" aria-controls="panel-workbench">
-          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
-          <span>Team Workbench</span>
-        </button>
-        <button type="button" class="nav-tab" data-mode="guides" aria-pressed="false" aria-controls="panel-guides">
-          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
-          <span>54 Guides</span>
-        </button>
-        <button type="button" class="nav-tab" data-mode="standards" aria-pressed="false" aria-controls="panel-standards">
-          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l8 4v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V7l8-4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
-          <span>Standards &amp; Deadlines</span>
-        </button>
-        <button type="button" class="nav-tab" data-mode="rules" aria-pressed="false" aria-controls="panel-rules">
-          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 12l2 2 4-4M4 6h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>67 Scanner Rules</span>
-        </button>
+        <div class="nav-tablist" role="tablist" aria-label="Primary views">
+          <button type="button" role="tab" id="tab-overview" class="nav-tab is-active" data-mode="overview" aria-selected="true" aria-controls="panel-overview" tabindex="0">
+            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+            <span>Overview</span>
+          </button>
+          <button type="button" role="tab" id="tab-workbench" class="nav-tab" data-mode="workbench" aria-selected="false" aria-controls="panel-workbench" tabindex="-1">
+            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+            <span>Team Workbench</span>
+          </button>
+          <button type="button" role="tab" id="tab-guides" class="nav-tab" data-mode="guides" aria-selected="false" aria-controls="panel-guides" tabindex="-1">
+            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+            <span>54 Guides</span>
+          </button>
+          <button type="button" role="tab" id="tab-standards" class="nav-tab" data-mode="standards" aria-selected="false" aria-controls="panel-standards" tabindex="-1">
+            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l8 4v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V7l8-4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+            <span>Standards &amp; Deadlines</span>
+          </button>
+          <button type="button" role="tab" id="tab-rules" class="nav-tab" data-mode="rules" aria-selected="false" aria-controls="panel-rules" tabindex="-1">
+            <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 12l2 2 4-4M4 6h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>67 Scanner Rules</span>
+          </button>
+        </div>
       </nav>
 
       <div class="header-actions">
@@ -81,10 +87,10 @@
   </header>
 
   <main id="main-content" class="main-shell" tabindex="-1">
-    <section class="intro-bar" aria-label="Platform overview">
+    <section class="intro-bar" aria-label="Platform summary">
       <div class="intro-copy">
         <h1>Public-Sector Digital Engineering Workbench</h1>
-        <p>Operational playbooks, deterministic compliance and WCAG 2.2 AA auditing, and cross-discipline delivery calculators built for 10-person regulated teams (Manager, Dev, QA, Infra, Sec) — running 100% locally with CLI parity.</p>
+        <p>Plain-language engineering guides, offline security and WCAG 2.2 AA code auditing, and planning tools built for regulated public-sector teams — running 100% locally in your browser or terminal.</p>
       </div>
       <div class="summary-strip" id="global-stats" aria-label="Corpus metrics">
         <div class="stat-pill"><span class="stat-val" id="stat-guides">54</span><span class="stat-lbl">Guides</span></div>
@@ -97,8 +103,248 @@
     <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     <div id="status-toast" class="status-toast" aria-hidden="true" hidden></div>
 
+    <!-- MODE 0: OVERVIEW -->
+    <section id="panel-overview" class="mode-panel" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="panel-surface overview-hero">
+        <h2>Welcome to Modern Gov Digital Guidance</h2>
+        <p class="overview-lead">Modern Gov Digital Guidance is an offline-first engineering handbook, compliance scanner, and planning workbench for teams who build and operate public-sector websites and citizen portals — including state benefit portals, digital services, and regulated lottery or gaming platforms.</p>
+        <div class="overview-cues" aria-label="Platform guarantees">
+          <span class="badge badge-pass">100% Offline &amp; Zero Telemetry</span>
+          <span class="badge badge-accent">Exact CLI &amp; Browser Engine Parity</span>
+          <span class="badge">Zero Runtime Dependencies</span>
+          <span class="badge">Works on file:// &amp; https://</span>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn-primary" data-nav-mode="workbench">Open Team Workbench</button>
+          <button type="button" class="btn-secondary" data-nav-mode="guides">Browse 54 Guides</button>
+          <button type="button" class="btn-secondary" data-nav-mode="standards">View Standards &amp; Deadlines</button>
+          <button type="button" class="btn-secondary" data-nav-mode="rules">Explore 67 Scanner Rules</button>
+        </div>
+      </div>
+
+      <section class="overview-section" aria-labelledby="overview-pillars-heading">
+        <h2 id="overview-pillars-heading">How the Four Core Pieces Fit Together</h2>
+        <p class="overview-lead">Start with plain-language guides, track upcoming legal and software cutoffs, run automated planning and code checks in the browser, or inspect every scanner rule.</p>
+        <div class="overview-grid">
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+              <h3>Team Workbench (6 Tools)</h3>
+            </div>
+            <p class="muted-copy">Run quarterly planning, release gates, Sitecore migration scoring, repository stack detection, code and accessibility auditing, and document generation right in your browser using the same TypeScript engines as the CLI.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="workbench">Open Team Workbench</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+              <h3>54 Operational Guides</h3>
+            </div>
+            <p class="muted-copy">Read step-by-step playbooks across 11 categories, tagged by team role and compliance standard, with instant offline search that blends keyword matching and relevance ranking.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="guides">Search 54 Guides</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l8 4v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V7l8-4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+              <h3>Standards &amp; Deadlines (2026&ndash;2028)</h3>
+            </div>
+            <p class="muted-copy">Track immovable legal and vendor cutoffs — Sitecore JSS end-of-life (June 2026), DOJ ADA Title II accessibility (April 2027), and Sitecore XP 10.4 support end (Dec 2027) — mapped to NIST, WLA-SCS, GovRAMP, and WCAG.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="standards">View Standards &amp; Deadlines</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 12l2 2 4-4M4 6h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>67 Scanner Rules</h3>
+            </div>
+            <p class="muted-copy">Inspect every deterministic Security (18), Infrastructure (12), Sitecore (15), and WCAG 2.1/2.2 Accessibility (22) check, including why it triggers and how false positives are prevented.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="rules">Inspect 67 Scanner Rules</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="overview-section" aria-labelledby="overview-tools-heading">
+        <h2 id="overview-tools-heading">Jump Directly to Any Workbench Tool</h2>
+        <p class="overview-lead">Every tool ships with one-click demo data so you can explore right away, and also accepts your own local CSV or code files with nothing sent over the network.</p>
+        <div class="overview-grid">
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 19h16M6 15V9M12 15V5M18 15v-3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+              <h3>10-Person PI Planner</h3>
+            </div>
+            <p class="muted-copy">Balances quarterly SAFe (Scaled Agile Framework) sprint capacity across Dev, QA, Infra, and Security, ranks features by WSJF (Weighted Shortest Job First), and builds a ROAM risk board.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="workbench" data-nav-tool="pi">Open PI Planner</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 12l2 2 4-4M12 3a9 9 0 1 0 9 9 9 9 0 0 0-9-9z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>Go/No-Go Release Gate</h3>
+            </div>
+            <p class="muted-copy">Turns a cross-discipline release checklist CSV — covering tests, WCAG 2.2 AA accessibility, change freezes, and security scans — into a clear GO, CONDITIONAL, or NO-GO verdict.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="workbench" data-nav-tool="release">Open Release Gate</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7h10l-3-3m3 13H4l3 3m13-13v10" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>Sitecore Modernization Scorer</h3>
+            </div>
+            <p class="muted-copy">Scores legacy Sitecore JSS, MVC, Glass.Mapper, and xConnect components into sequenced Waves 1&ndash;4 ahead of the June 2026 JSS and December 2027 XP 10.4 support deadlines.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="workbench" data-nav-tool="sitecore">Open Sitecore Scorer</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+              <h3>Workspace Doctor</h3>
+            </div>
+            <p class="muted-copy">Drop or select repository files locally to detect frameworks, infrastructure stacks, and lifecycle risks, then get tailored guide recommendations and CLI commands.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="workbench" data-nav-tool="doctor">Open Workspace Doctor</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 9l-3 3 3 3m8-6l3 3-3 3M13 6l-2 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>Offline Code &amp; WCAG Auditor</h3>
+            </div>
+            <p class="muted-copy">Paste HTML, React/TSX, Terraform, Dockerfile, Kubernetes YAML, or C# code to check all 67 rules locally — exporting Markdown or SARIF 2.1.0 reports with zero uploads.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="workbench" data-nav-tool="auditor">Open Code &amp; WCAG Auditor</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 4h7l4 4v12H7zM14 4v4h4M10 13h5M10 16h5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>Deliverable &amp; ADR Builder</h3>
+            </div>
+            <p class="muted-copy">Generate Architecture Decision Records (ADRs), PI plans, steering committee briefs, POA&amp;Ms, and incident postmortems as Markdown, Word (.doc), or AI prompts.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="workbench" data-nav-tool="scaffold">Open Deliverable Builder</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="overview-section" aria-labelledby="overview-roles-heading">
+        <h2 id="overview-roles-heading">Who It Is For: Choose Your Role</h2>
+        <p class="overview-lead">Built around the 5 disciplines of a typical 10-person regulated delivery team — plus AI coding assistants and terminal CI pipelines.</p>
+        <div class="overview-grid">
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-7 8a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+              <h3>Engineering Manager</h3>
+            </div>
+            <p class="muted-copy">Plan quarterly SAFe capacity without burning out QA or Security, rank backlogs with WSJF, manage ROAM risks, and produce steering committee briefs.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="guides" data-nav-role="manager">View Manager Guides</button>
+              <button type="button" class="btn-secondary" data-nav-mode="workbench" data-nav-tool="pi">Launch PI Planner</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M16 18l4-6-4-6M8 6l-4 6 4 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>Software &amp; Sitecore Engineer (Dev)</h3>
+            </div>
+            <p class="muted-copy">Harden Sitecore XP 10.4 LTS, migrate legacy JSS to Content SDK 2.x, and build Next.js and .NET backends that stay fast under 25x&ndash;50x traffic spikes.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="guides" data-nav-role="dev">View Dev Guides</button>
+              <button type="button" class="btn-secondary" data-nav-mode="workbench" data-nav-tool="sitecore">Launch Sitecore Scorer</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 11l3 3L20 6M21 12v7H3V5h11" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>QA &amp; Accessibility Engineer (QA)</h3>
+            </div>
+            <p class="muted-copy">Verify WCAG 2.2 AA readiness ahead of the April 2027 DOJ ADA Title II deadline, plan peak-load surge tests, and enforce Go/No-Go release gates.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="guides" data-nav-role="qa">View QA Guides</button>
+              <button type="button" class="btn-secondary" data-nav-mode="workbench" data-nav-tool="auditor">Launch Code &amp; WCAG Auditor</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16v4H4zM4 14h16v4H4zM8 8h.01M8 16h.01" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+              <h3>Cloud Infra &amp; SRE Engineer (Infra)</h3>
+            </div>
+            <p class="muted-copy">Design GovCloud landing zones, harden Terraform and Bicep templates, tune CDN and WAF rules for traffic surges, and respect production freeze windows.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="guides" data-nav-role="infra">View Infra Guides</button>
+              <button type="button" class="btn-secondary" data-nav-mode="workbench" data-nav-tool="doctor">Launch Workspace Doctor</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l8 4v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V7l8-4zm-2 9l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>AppSec &amp; Compliance Engineer (Sec)</h3>
+            </div>
+            <p class="muted-copy">Align delivery with WLA-SCS:2024, NIST CSF 2.0, NIST SP 800-53 Rev 5, and GovRAMP using static code checks, SBOMs, and structured POA&amp;M remediation.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="guides" data-nav-role="sec">View Security Guides</button>
+              <button type="button" class="btn-secondary" data-nav-mode="standards">Open Standards &amp; Crosswalk</button>
+            </div>
+          </article>
+
+          <article class="overview-card">
+            <div class="overview-card-head">
+              <svg class="overview-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 7l5 5-5 5m7 0h7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h3>AI Coding Agents &amp; CLI Automation</h3>
+            </div>
+            <p class="muted-copy">Install 6 skill packs across 10 AI agent ecosystems (12 manifests), run hybrid guide retrieval, and emit SARIF 2.1.0 security and WCAG findings in CI.</p>
+            <div class="overview-card-actions">
+              <button type="button" class="btn-secondary" data-nav-mode="rules">View 67 Scanner Rules</button>
+              <button type="button" class="btn-secondary" data-nav-mode="workbench" data-nav-tool="scaffold">Launch Deliverable Builder</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <div class="panel-surface">
+        <h2>Getting Started in Three Steps</h2>
+        <p class="muted-copy">Everything runs locally with zero setup — explore in your browser first, then wire the exact same engine into your terminal or CI workflow.</p>
+        <div class="overview-steps">
+          <div class="step-well">
+            <h3>Step 1: Orient &amp; Check Deadlines</h3>
+            <p class="muted-copy">Pick your role above to open filtered playbooks, or inspect the 2026&ndash;2028 legal and platform cutoff dates that drive quarterly priorities.</p>
+          </div>
+          <div class="step-well">
+            <h3>Step 2: Run Workbench Tools Locally</h3>
+            <p class="muted-copy">Open any of the 6 Team Workbench tools, click Load Demo to see sample output, or drop your own CSV, repository, or HTML files locally.</p>
+          </div>
+          <div class="step-well">
+            <h3>Step 3: Automate in Terminal &amp; CI</h3>
+            <p class="muted-copy">Run the zero-dependency CLI in your repository for identical planning, auditing, and SARIF reporting:</p>
+            <code class="step-code">node skills/modern-gov-digital-guidance/modern-gov.mjs --help</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- MODE 1: TEAM WORKBENCH -->
-    <section id="panel-workbench" class="mode-panel" aria-label="Team Workbench">
+    <section id="panel-workbench" class="mode-panel is-hidden" role="tabpanel" aria-labelledby="tab-workbench" hidden>
       <div class="subtab-bar" role="tablist" aria-label="Team Workbench tools">
         <button type="button" role="tab" id="tab-pi" class="subtab-btn is-active" data-tool="pi" aria-selected="true" aria-controls="tool-pi" tabindex="0">10-Person PI Planner</button>
         <button type="button" role="tab" id="tab-release" class="subtab-btn" data-tool="release" aria-selected="false" aria-controls="tool-release" tabindex="-1">Go/No-Go Release Gate</button>
@@ -360,7 +606,7 @@
     </section>
 
     <!-- MODE 2: 54 GUIDES -->
-    <section id="panel-guides" class="mode-panel is-hidden" aria-label="54 Operational Guides" hidden>
+    <section id="panel-guides" class="mode-panel is-hidden" role="tabpanel" aria-labelledby="tab-guides" hidden>
       <div class="panel-surface">
         <div class="panel-head">
           <div>
@@ -416,9 +662,9 @@
     </section>
 
     <!-- MODE 3: STANDARDS & DEADLINES -->
-    <section id="panel-standards" class="mode-panel is-hidden" aria-label="Standards and Deadlines" hidden>
+    <section id="panel-standards" class="mode-panel is-hidden" role="tabpanel" aria-labelledby="tab-standards" hidden>
       <div class="panel-surface">
-        <h2>2026&ndash;2028 Regulatory &amp; Platform Lifecycle Deadlines</h2>
+        <h2 id="standards-heading" tabindex="-1">2026&ndash;2028 Regulatory &amp; Platform Lifecycle Deadlines</h2>
         <p class="muted-copy">Immovable compliance cliffs and vendor EOL dates anchoring quarterly PI WSJF prioritization and multi-year modernization roadmaps.</p>
         <div id="timelines-container" class="table-wrap"></div>
       </div>
@@ -445,9 +691,9 @@
     </section>
 
     <!-- MODE 4: 67 SCANNER RULES -->
-    <section id="panel-rules" class="mode-panel is-hidden" aria-label="67 Scanner Rules Catalog" hidden>
+    <section id="panel-rules" class="mode-panel is-hidden" role="tabpanel" aria-labelledby="tab-rules" hidden>
       <div class="panel-surface">
-        <h2>67 Deterministic Scanner Rules (keepWhen &amp; dropWhen Precision Logic)</h2>
+        <h2 id="rules-heading" tabindex="-1">67 Deterministic Scanner Rules (keepWhen &amp; dropWhen Precision Logic)</h2>
         <p class="muted-copy">Explore every rule across Security (18), Infra (12), Sitecore (15), and WCAG 2.1/2.2 (22) with exact false-positive suppression guards and guide links.</p>
 
         <div class="form-grid">

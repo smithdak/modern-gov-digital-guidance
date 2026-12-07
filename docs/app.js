@@ -21,12 +21,15 @@
   let lastAudReport = null;
   let lastScaffoldOut = null;
   let activeGuideId = DATA.guides[0] ? DATA.guides[0].id : "";
-  let currentMode = "workbench";
+  let currentMode = "overview";
+  let activeToolKey = "pi";
   let isHydrating = true;
   let activeTocObserver = null;
   let toastFadeTimer = null;
   let toastHideTimer = null;
-  const VALID_MODES = new Set(["workbench", "guides", "standards", "rules"]);
+  const VALID_MODES = new Set(["overview", "workbench", "guides", "standards", "rules"]);
+  const VALID_TOOLS = new Set(["pi", "release", "sitecore", "doctor", "auditor", "scaffold"]);
+  const VALID_ROLES = new Set(["all", "manager", "dev", "qa", "infra", "sec"]);
   const VALID_GUIDE_IDS = new Set(DATA.guides.map((g) => g.id));
   const THEME_STORAGE_KEY = "mgd-theme";
 
@@ -209,18 +212,25 @@
   /* ================= MODE & SUBTAB NAVIGATION ================= */
   const navTabs = Array.from(document.querySelectorAll(".nav-tab"));
   const modePanels = {
+    overview: document.getElementById("panel-overview"),
     workbench: document.getElementById("panel-workbench"),
     guides: document.getElementById("panel-guides"),
     standards: document.getElementById("panel-standards"),
     rules: document.getElementById("panel-rules"),
   };
 
-  function syncUrlHash(mode, guideId) {
+  function syncUrlHash(mode, guideId, toolKey) {
     if (isHydrating || !VALID_MODES.has(mode)) return;
-    const nextHash =
-      mode === "guides" && guideId && VALID_GUIDE_IDS.has(guideId)
-        ? "#mode=guides&guide=" + encodeURIComponent(guideId)
-        : "#mode=" + encodeURIComponent(mode);
+    let nextHash = "#mode=" + encodeURIComponent(mode);
+    if (mode === "guides" && guideId && VALID_GUIDE_IDS.has(guideId)) {
+      nextHash = "#mode=guides&guide=" + encodeURIComponent(guideId);
+    } else if (mode === "workbench") {
+      const resolvedTool =
+        toolKey && VALID_TOOLS.has(toolKey) ? toolKey : activeToolKey;
+      if (resolvedTool && VALID_TOOLS.has(resolvedTool)) {
+        nextHash = "#mode=workbench&tool=" + encodeURIComponent(resolvedTool);
+      }
+    }
     if (window.location.hash !== nextHash) {
       try {
         history.replaceState(null, "", nextHash);
@@ -245,10 +255,14 @@
       const params = new URLSearchParams(raw);
       const mode = params.get("mode");
       if (!mode || !VALID_MODES.has(mode)) return null;
+      const tool = params.get("tool");
       const guide = params.get("guide");
+      const role = params.get("role");
       return {
         mode,
+        tool: tool && VALID_TOOLS.has(tool) ? tool : null,
         guide: guide && VALID_GUIDE_IDS.has(guide) ? guide : null,
+        role: role && VALID_ROLES.has(role) ? role : null,
       };
     } catch {
       return null;
@@ -262,7 +276,9 @@
     for (const btn of navTabs) {
       const active = btn.getAttribute("data-mode") === mode;
       btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.setAttribute("tabindex", active ? "0" : "-1");
+      if (active && opts.focusTab) btn.focus();
     }
     for (const [key, panel] of Object.entries(modePanels)) {
       if (panel) {
@@ -272,16 +288,34 @@
       }
     }
     if (opts.updateHash !== false) {
-      syncUrlHash(mode, activeGuideId);
+      syncUrlHash(mode, activeGuideId, activeToolKey);
     }
     if (opts.announce !== false) {
       announce("Switched view to " + mode);
     }
   }
 
-  for (const btn of navTabs) {
+  for (let i = 0; i < navTabs.length; i += 1) {
+    const btn = navTabs[i];
     btn.addEventListener("click", () => {
-      switchMode(btn.getAttribute("data-mode") || "workbench");
+      switchMode(btn.getAttribute("data-mode") || "overview");
+    });
+    btn.addEventListener("keydown", (e) => {
+      let nextIdx = -1;
+      if (e.key === "ArrowRight") nextIdx = (i + 1) % navTabs.length;
+      else if (e.key === "ArrowLeft")
+        nextIdx = (i - 1 + navTabs.length) % navTabs.length;
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = navTabs.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        const target = navTabs[nextIdx];
+        if (target) {
+          switchMode(target.getAttribute("data-mode") || "overview", {
+            focusTab: true,
+          });
+        }
+      }
     });
   }
 
@@ -296,6 +330,8 @@
   };
 
   function switchTool(toolKey, focusTab) {
+    if (!VALID_TOOLS.has(toolKey)) return;
+    activeToolKey = toolKey;
     for (const btn of subtabBtns) {
       const active = btn.getAttribute("data-tool") === toolKey;
       btn.classList.toggle("is-active", active);
@@ -309,6 +345,9 @@
         panel.classList.toggle("is-hidden", isHidden);
         panel.hidden = isHidden;
       }
+    }
+    if (!isHydrating && currentMode === "workbench") {
+      syncUrlHash("workbench", activeGuideId, toolKey);
     }
   }
 
@@ -2014,7 +2053,7 @@
     }
 
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (currentMode === "workbench") return;
+    if (currentMode === "overview" || currentMode === "workbench") return;
     const searchEl = modeSearchInputs[currentMode];
     if (!searchEl) return;
 
@@ -2032,15 +2071,141 @@
     searchEl.select();
   });
 
-  function applyHashState(hashStr) {
-    const parsed = parseStateHash(hashStr);
-    if (!parsed) return false;
-    if (parsed.guide) {
-      const found = DATA.guides.find((g) => g.id === parsed.guide);
-      if (found) {
-        renderGuideProse(found);
+  function navigateFromOverview(triggerEl) {
+    if (!triggerEl) return;
+    const targetMode = triggerEl.getAttribute("data-nav-mode");
+    const targetTool = triggerEl.getAttribute("data-nav-tool");
+    const targetRole = triggerEl.getAttribute("data-nav-role");
+    if (!targetMode || !VALID_MODES.has(targetMode)) return;
+
+    const scrollOpt = {
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "start",
+    };
+
+    if (targetMode === "workbench") {
+      switchMode("workbench", { updateHash: false, announce: false });
+      if (targetTool && VALID_TOOLS.has(targetTool)) {
+        switchTool(targetTool, true);
+      } else {
+        const fallbackFocus =
+          document.querySelector(".subtab-btn.is-active") ||
+          document.getElementById("tab-workbench");
+        fallbackFocus?.focus({ preventScroll: true });
+      }
+      syncUrlHash("workbench", activeGuideId, targetTool || activeToolKey);
+      modePanels.workbench?.scrollIntoView(scrollOpt);
+      announce(
+        targetTool
+          ? "Opened Team Workbench tool: " + targetTool
+          : "Opened Team Workbench",
+      );
+      return;
+    }
+
+    if (targetMode === "guides") {
+      if (targetRole && VALID_ROLES.has(targetRole) && guideRoleSelect) {
+        if (guideSearchInput) guideSearchInput.value = "";
+        if (guideCatSelect) guideCatSelect.value = "all";
+        guideRoleSelect.value = targetRole;
+        const matching = DATA.guides.filter(
+          (g) => targetRole === "all" || g.roles.includes(targetRole),
+        );
+        const currentActive = DATA.guides.find((g) => g.id === activeGuideId);
+        if (
+          matching[0] &&
+          (!currentActive ||
+            (targetRole !== "all" && !currentActive.roles.includes(targetRole)))
+        ) {
+          renderGuideProse(matching[0]);
+        }
         renderGuideList();
       }
+      switchMode("guides", { updateHash: false, announce: false });
+      syncUrlHash("guides", activeGuideId, activeToolKey);
+      modePanels.guides?.scrollIntoView(scrollOpt);
+      if (guideSearchInput) {
+        guideSearchInput.focus({ preventScroll: true });
+      } else if (modePanels.guides) {
+        modePanels.guides.setAttribute("tabindex", "-1");
+        modePanels.guides.focus({ preventScroll: true });
+      }
+      announce(
+        targetRole && targetRole !== "all"
+          ? "Opened 54 Guides filtered by role: " + targetRole
+          : "Opened 54 Guides",
+      );
+      return;
+    }
+
+    if (targetMode === "standards" || targetMode === "rules") {
+      switchMode(targetMode, { updateHash: false, announce: false });
+      syncUrlHash(targetMode, activeGuideId, activeToolKey);
+      const targetPanel = modePanels[targetMode];
+      targetPanel?.scrollIntoView(scrollOpt);
+      if (targetMode === "rules" && rulesSearch) {
+        rulesSearch.focus({ preventScroll: true });
+      } else {
+        const heading = document.getElementById(
+          targetMode === "standards" ? "standards-heading" : "rules-heading",
+        );
+        heading?.focus({ preventScroll: true });
+      }
+      announce(
+        targetMode === "standards"
+          ? "Opened Standards and Deadlines"
+          : "Opened 67 Scanner Rules",
+      );
+      return;
+    }
+
+    switchMode(targetMode);
+  }
+
+  modePanels.overview?.addEventListener("click", (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+    const triggerEl = target.closest("[data-nav-mode]");
+    if (triggerEl) {
+      navigateFromOverview(triggerEl);
+    }
+  });
+
+  function applyHashState(hashStr) {
+    if (!hashStr || hashStr === "#") {
+      switchMode("overview", { updateHash: false, announce: false });
+      return true;
+    }
+    const parsed = parseStateHash(hashStr);
+    if (!parsed) return false;
+    if (parsed.mode === "workbench" && parsed.tool) {
+      switchTool(parsed.tool, false);
+    }
+    if (parsed.mode === "guides") {
+      if (parsed.role && guideRoleSelect) {
+        if (guideSearchInput) guideSearchInput.value = "";
+        if (guideCatSelect) guideCatSelect.value = "all";
+        guideRoleSelect.value = parsed.role;
+      }
+      if (parsed.guide) {
+        const found = DATA.guides.find((g) => g.id === parsed.guide);
+        if (found) {
+          if (
+            guideRoleSelect &&
+            guideRoleSelect.value !== "all" &&
+            !found.roles.includes(guideRoleSelect.value)
+          ) {
+            guideRoleSelect.value = "all";
+          }
+          renderGuideProse(found);
+        }
+      } else if (parsed.role) {
+        const matching = DATA.guides.filter(
+          (g) => parsed.role === "all" || g.roles.includes(parsed.role),
+        );
+        if (matching[0]) renderGuideProse(matching[0]);
+      }
+      renderGuideList();
     }
     switchMode(parsed.mode, { updateHash: false, announce: false });
     return true;
