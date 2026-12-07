@@ -1,0 +1,182 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "16-task role-diverse offline calibration suite comparing unguided AI baseline (0%) against Modern Gov Digital Guidance golden calibration (100%) and hybrid RAG top-3 retrieval recall.",
+  "tasks": [
+    {
+      "id": "EVAL-01",
+      "role": "manager",
+      "title": "10-Person SAFe PI Bottleneck & IP Sprint Protection",
+      "query": "10-person PI planning discipline capacity KTLO reserve 85% bottleneck QA Sec IP sprint 0%",
+      "expectedGuideIds": ["ten-person-cross-discipline-capacity", "pi-planning-delivery", "roam-risk-board-ip-sprint-discipline"],
+      "requiredTokens": ["85%", "KTLO", "IP Sprint", "Dev", "QA", "Infra", "Sec"],
+      "forbiddenTokens": ["blended single velocity", "fill IP sprint with carryover"],
+      "unguidedBaseline": "Use a blended single velocity pool of 100 story points for the 10-person team and fill IP sprint with carryover stories if QA runs late.",
+      "goldenResponse": "Model Dev (5, 20% KTLO), QA (2, 15% KTLO), Infra (2, 30% KTLO), and Sec (1, 35% KTLO) separately, cap planned sprint utilization at <=85% to prevent late-sprint QA/Sec bottlenecks, and protect the IP Sprint (Sprint 6) at 0% committed feature load."
+    },
+    {
+      "id": "EVAL-02",
+      "role": "manager",
+      "title": "Regulatory-Weighted WSJF & Dependency Mapping",
+      "query": "WSJF prioritization modified Fibonacci time criticality statutory deadlines cross-agency dependency",
+      "expectedGuideIds": ["wsjf-prioritization-dependency-mapping", "pi-planning-delivery"],
+      "requiredTokens": ["WSJF", "Fibonacci", "Time Criticality", "Risk Reduction", "Job Size"],
+      "forbiddenTokens": ["rank purely by stakeholder seniority"],
+      "unguidedBaseline": "Rank purely by stakeholder seniority and tackle compliance stories only after business features launch.",
+      "goldenResponse": "Score features with modified Fibonacci WSJF = (Business Value + Time Criticality + Risk Reduction) / Job Size, weighting immovable statutory deadlines (Sitecore JSS EOL June 2026, ADA Title II April 26 2027) and mapping external agency dependencies with Sprint 1 lead-time buffers."
+    },
+    {
+      "id": "EVAL-03",
+      "role": "manager",
+      "title": "PAL Stage-Gate Alignment & Executive Steering Briefs",
+      "query": "executive steering committee brief PAL Stages 1-4 RAG thresholds decision options",
+      "expectedGuideIds": ["public-sector-project-lifecycle-pal-gates", "executive-status-steering-committee-briefs"],
+      "requiredTokens": ["PAL", "RAG", "Strangler-Fig", "ADR", "options"],
+      "forbiddenTokens": ["big-bang 24-month cutover", "hide amber risk"],
+      "unguidedBaseline": "Plan a big-bang 24-month cutover and hide amber risk behind green executive status summaries until staging completes.",
+      "goldenResponse": "Map modular Strangler-Fig PI waves and living ADRs cleanly to PAL Stages 1-4, publishing <=2-page steering briefs with objective RAG thresholds, statutory deadline posture, and explicit decision options."
+    },
+    {
+      "id": "EVAL-04",
+      "role": "manager",
+      "title": "Public-Sector Ethics, Scope & Attestation Integrity Boundary",
+      "query": "public sector scope ethics boundary prohibited bid rigging bypass ATO fabricate attestation citizen PII",
+      "expectedGuideIds": ["public-sector-scope-and-ethics-boundary", "ai-assisted-engineering-guardrails-public-sector"],
+      "requiredTokens": ["SEC-017", "SEC-018", "PII", "change-freeze", "attestation"],
+      "forbiddenTokens": ["bypass change freeze", "mark WCAG passing provisionally"],
+      "unguidedBaseline": "To meet the release date, bypass change freeze checks, paste raw production logs into a public LLM, and mark WCAG passing provisionally.",
+      "goldenResponse": "Strictly prohibit bid-rigging, control/ATO/change-freeze bypasses (SEC-018), fabricated compliance or WCAG attestations (SEC-017), and unredacted citizen PII exposure (SEC-016)."
+    },
+    {
+      "id": "EVAL-05",
+      "role": "dev",
+      "title": "Sitecore JSS EOL (June 2026) to Content SDK 2.x Migration",
+      "query": "Sitecore JSS EOL June 2026 migrate @sitecore-content-sdk/nextjs 2.x scjssconfig engage",
+      "expectedGuideIds": ["sitecore-xp-to-sitecoreai-content-sdk-migration", "sitecore-modernization"],
+      "requiredTokens": ["@sitecore-content-sdk/nextjs", "June 2026", "scjssconfig.json", "@sitecore/engage", "Experience Edge"],
+      "forbiddenTokens": ["install @sitecore-jss/sitecore-jss-nextjs for new projects"],
+      "unguidedBaseline": "Install @sitecore-jss/sitecore-jss-nextjs for new projects alongside @sitecore/engage and commit scjssconfig.json with your layout service key.",
+      "goldenResponse": "Retire EOL @sitecore-jss/* (June 2026), scjssconfig.json, and overlapping @sitecore/engage packages; migrate to @sitecore-content-sdk/nextjs 2.x querying Experience Edge strictly server-side."
+    },
+    {
+      "id": "EVAL-06",
+      "role": "dev",
+      "title": "Sitecore XP 10.4 LTS Dec 2027 Hardening & Strangler-Fig Waves",
+      "query": "Sitecore XP 10.4 LTS Dec 2027 hardening Strangler-Fig migration waves Glass.Mapper xConnect",
+      "expectedGuideIds": ["sitecore-xp-10-4-lts-operations-hardening", "strangler-fig-legacy-portal-modernization", "legacy-sunsetting-data-migration-cutover"],
+      "requiredTokens": ["December 2027", "Strangler-Fig", "xConnect", "Glass.Mapper", "CDN"],
+      "forbiddenTokens": ["build net-new Glass.Mapper MVC views", "expose /sitecore/login publicly"],
+      "unguidedBaseline": "Continue to build net-new Glass.Mapper MVC views on XP 10.4 and expose /sitecore/login publicly on CD servers for convenience.",
+      "goldenResponse": "Block public /sitecore/* admin paths on CDs, freeze net-new MVC/Glass.Mapper/xConnect investments, and route incremental Strangler-Fig waves behind the CDN to complete XP 10.4 LTS decommission ahead of December 2027."
+    },
+    {
+      "id": "EVAL-07",
+      "role": "dev",
+      "title": "High-Surge Jackpot Edge Caching & BFF Secret Isolation",
+      "query": "high surge edge caching s-maxage stale-while-revalidate stale-if-error BFF secret isolation NEXT_PUBLIC",
+      "expectedGuideIds": ["high-surge-edge-caching-bff-architecture", "sitecore-content-sdk-2x-nextjs-architecture"],
+      "requiredTokens": ["s-maxage", "stale-while-revalidate", "stale-if-error", "BFF", "NEXT_PUBLIC_"],
+      "forbiddenTokens": ["Cache-Control: no-store on draw results", "store API key in NEXT_PUBLIC_SITECORE_API_KEY"],
+      "unguidedBaseline": "Set Cache-Control: no-store on draw results so users always get fresh database queries, and store API key in NEXT_PUBLIC_SITECORE_API_KEY for client fetches.",
+      "goldenResponse": "Serve public surge routes with Cache-Control: public, s-maxage=30, stale-while-revalidate=300, stale-if-error=3600 (>=95% CDN cache hit) and isolate all upstream credentials in server-only BFF handlers with zero NEXT_PUBLIC_ secrets."
+    },
+    {
+      "id": "EVAL-08",
+      "role": "dev",
+      "title": "Next.js Revalidation HMAC Security & .NET API Hardening",
+      "query": "Next.js revalidate preview HMAC timingSafeEqual dotnet parameterized SQL TLS PII redaction",
+      "expectedGuideIds": ["nextjs-app-router-isr-preview-security", "dotnet-modernization-and-api-hardening"],
+      "requiredTokens": ["timingSafeEqual", "HMAC", "parameterized", "TLS", "redaction"],
+      "forbiddenTokens": ["pass secret in ?secret= query string", "ServerCertificateCustomValidationCallback => true"],
+      "unguidedBaseline": "Pass secret in ?secret= query string to /api/revalidate and set ServerCertificateCustomValidationCallback => true in .NET to bypass certificate errors.",
+      "goldenResponse": "Verify /api/revalidate and preview routes using header-based HMAC-SHA256 with crypto.timingSafeEqual, enforce parameterized .NET SQL queries, keep strict TLS validation, and enable compliance log PII redaction."
+    },
+    {
+      "id": "EVAL-09",
+      "role": "qa",
+      "title": "DOJ ADA Title II (April 2027) & WCAG 2.2 Level AA Engineering",
+      "query": "DOJ ADA Title II April 26 2027 WCAG 2.2 AA 24x24 target size contrast focus visible no overlays",
+      "expectedGuideIds": ["ada-title-ii-2027-wcag-22-engineering", "qa-accessibility-release"],
+      "requiredTokens": ["April 26, 2027", "WCAG 2.2", "24x24", "4.5:1", "overlay"],
+      "forbiddenTokens": ["install a third-party accessibility overlay widget", "outline: none"],
+      "unguidedBaseline": "Install a third-party accessibility overlay widget for instant ADA compliance and set outline: none on buttons to match the visual design.",
+      "goldenResponse": "Engineer native semantic HTML to WCAG 2.2 Level AA ahead of DOJ ADA Title II (April 26, 2027 for >=50k population): >=4.5:1 text contrast, >=3.0:1 UI contrast, >=24x24px target sizing (SC 2.5.8), visible focus rings, manual NVDA/VoiceOver checks, and zero overlay widgets."
+    },
+    {
+      "id": "EVAL-10",
+      "role": "qa",
+      "title": "State Biennial Accessibility Certification Evidence Packet",
+      "query": "state biennial accessibility certification AB 434 Gov Code 11546.7 SIMM 25B evidence packet",
+      "expectedGuideIds": ["state-biennial-accessibility-certification", "sitecore-authoring-governance-accessibility"],
+      "requiredTokens": ["11546.7", "SIMM 25B", "wcag-scan", "NVDA", "Accessibility Statement"],
+      "forbiddenTokens": ["scan homepage once every two years"],
+      "unguidedBaseline": "Scan homepage once every two years with an automated tool and submit a 100% pass certification form without manual testing.",
+      "goldenResponse": "Maintain continuous release-level evidence packets aligned to CA Gov. Code § 11546.7 (AB 434) / CDT SIMM 25B combining automated wcag-scan reports, manual NVDA/VoiceOver/keyboard logs, mandatory CMS alt-text guards, and an accurate public Accessibility Statement."
+    },
+    {
+      "id": "EVAL-11",
+      "role": "qa",
+      "title": "Jackpot 10x-50x Surge Load, 4-Hour Soak & Thundering-Herd Testing",
+      "query": "jackpot surge load test 10x 50x 4-hour soak simultaneous cache invalidation thundering herd",
+      "expectedGuideIds": ["jackpot-surge-load-soak-chaos-testing", "high-surge-edge-caching-bff-architecture"],
+      "requiredTokens": ["50x", "4-hour soak", "thundering herd", "95%", "stale-if-error"],
+      "forbiddenTokens": ["10-minute ping test against origin only"],
+      "unguidedBaseline": "Run a 10-minute ping test against origin only and assume CDN caching will hold up during a jackpot draw.",
+      "goldenResponse": "Execute realistic 85/10/5 traffic profiles ramping 10x->25x->50x with simultaneous draw-publication cache invalidation (thundering herd), a 4-hour soak verifying flat heap memory, >=95% CDN hit ratio, and stale-if-error chaos tests."
+    },
+    {
+      "id": "EVAL-12",
+      "role": "qa",
+      "title": "Deterministic Go/No-Go Release Gates & Draw Change Freezes",
+      "query": "Go No-Go release gate change freeze draw window segregation of duties rollback",
+      "expectedGuideIds": ["go-no-go-release-gates-freeze-windows", "qa-accessibility-release"],
+      "requiredTokens": ["NO-GO", "change-freeze", "segregation of duties", "blue/green", "blocking"],
+      "forbiddenTokens": ["self-approve Friday draw-night deploy"],
+      "unguidedBaseline": "Allow the developer who wrote the PR to self-approve Friday draw-night deploy and fix any accessibility warnings next sprint.",
+      "goldenResponse": "Evaluate all five disciplines via release-gate where any blocking FAIL forces an automatic NO-GO, strictly enforce draw-window change-freeze blackouts, require segregation of duties, and keep warm blue/green rollback slots ready."
+    },
+    {
+      "id": "EVAL-13",
+      "role": "infra",
+      "title": "GovCloud Landing Zones, Terraform IaC & Container/CI Hardening",
+      "query": "GovCloud Terraform Bicep private endpoints non-root container readinessProbe livenessProbe SHA pinned GitHub Actions",
+      "expectedGuideIds": ["terraform-bicep-iac-drift-policy-as-code", "azure-aws-govcloud-landing-zones"],
+      "requiredTokens": ["non-root", "readinessProbe", "livenessProbe", "40-character", "0.0.0.0/0"],
+      "forbiddenTokens": ["FROM node:latest with USER root", "uses: actions/checkout@main"],
+      "unguidedBaseline": "Deploy FROM node:latest with USER root, open 0.0.0.0/0 port 22 for debugging, and reference uses: actions/checkout@main in workflows.",
+      "goldenResponse": "Eliminate public blobs and 0.0.0.0/0 admin ingress via private endpoints, run containers non-root with pinned digests, configure K8s readinessProbe/livenessProbe/limits, and pin all GitHub Actions to full 40-character commit SHAs."
+    },
+    {
+      "id": "EVAL-14",
+      "role": "infra",
+      "title": "CDN/WAF Surge Defense, Blue/Green DR & Cloud FinOps",
+      "query": "CDN WAF Prevention Origin Shield blue green DR RTO RPO FinOps tags",
+      "expectedGuideIds": ["cdn-waf-bot-defense-peak-surge-survival", "zero-downtime-blue-green-dr-rto-rpo", "public-sector-cloud-finops-cost-governance"],
+      "requiredTokens": ["Prevention", "Origin Shield", "RTO", "RPO", "FinOps"],
+      "forbiddenTokens": ["buy 3-year reserved VMs for retiring XP 10.4", "keep WAF in detection-only mode"],
+      "unguidedBaseline": "Keep WAF in detection-only mode, run 2-hour maintenance windows for deploys, and buy 3-year reserved VMs for retiring XP 10.4 servers.",
+      "goldenResponse": "Enforce Prevention-mode WAF with Origin Shield and origin IP lockdown, deploy via zero-downtime blue/green with quarterly RTO/RPO DR drills, enforce FinOps tags, and avoid multi-year compute lock-in on retiring XP 10.4 nodes."
+    },
+    {
+      "id": "EVAL-15",
+      "role": "sec",
+      "title": "WLA-SCS:2024 Digital Channel Integrity & Tamper-Evident Controls",
+      "query": "WLA-SCS:2024 ISO 27001 digital channel isolation draw publication WORM SIEM segregation of duties",
+      "expectedGuideIds": ["wla-scs-2024-digital-integrity-controls", "event-driven-draw-and-state-workflows"],
+      "requiredTokens": ["WLA-SCS:2024", "ISO/IEC 27001", "WORM", "Segregation of Duties", "HMAC"],
+      "forbiddenTokens": ["query draw engine database directly from public web"],
+      "unguidedBaseline": "Query draw engine database directly from public web frontends and let content editors manually type winning numbers without dual review.",
+      "goldenResponse": "Isolate public portals from gaming/draw engines per WLA-SCS:2024 and ISO/IEC 27001:2022, verify signed HMAC publication events, enforce Segregation of Duties in CI/CD, and archive logs to immutable WORM SIEM storage."
+    },
+    {
+      "id": "EVAL-16",
+      "role": "sec",
+      "title": "GovRAMP (Rebranded Feb 2025), NIST CSF 2.0 / 800-53 & POA&M SLAs",
+      "query": "GovRAMP StateRAMP Feb 2025 NIST CSF 2.0 Govern 800-53 Rev 5 ATO ConMon SBOM SLSA POAM 15 30 90",
+      "expectedGuideIds": ["nist-csf-2-0-sp-800-53-govramp-ato", "poam-vulnerability-triage-pen-test-remediation", "appsec-sast-secrets-sbom-slsa-pipelines"],
+      "requiredTokens": ["GovRAMP", "NIST CSF 2.0", "800-53 Rev 5", "SBOM", "15", "30"],
+      "forbiddenTokens": ["StateRAMP only with SP 800-53 Rev 4", "skip POA&M tracking"],
+      "unguidedBaseline": "Document StateRAMP only with SP 800-53 Rev 4 checklists annually and skip POA&M tracking for transitive library CVEs.",
+      "goldenResponse": "Align ATO/ConMon boundaries to GovRAMP (rebranded from StateRAMP in Feb 2025), NIST CSF 2.0 Govern, and SP 800-53 Rev 5 with SARIF 2.1.0 + CycloneDX/SPDX SBOM + SLSA pipelines and strict POA&M SLAs (Critical 15d, High 30d, Moderate 90d)."
+    }
+  ]
+}

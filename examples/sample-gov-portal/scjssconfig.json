@@ -1,0 +1,9 @@
+{
+  "sitecore": {
+    "instancePath": "C:\\synthetic\\sitecore-instance",
+    "apiKey": "SYNTHETIC_DEMO_KEY_DO_NOT_USE",
+    "deploySecret": "SYNTHETIC_DEMO_DEPLOY_SECRET_PLACEHOLDER",
+    "deployUrl": "https://cm.example.gov/sitecore/api/jss/import",
+    "layoutServiceHost": "https://cm.example.gov"
+  }
+}

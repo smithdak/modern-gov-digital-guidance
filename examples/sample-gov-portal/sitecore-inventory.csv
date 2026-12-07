@@ -1,0 +1,9 @@
+component_id,name,current_stack,uses_mvc,uses_glass_mapper,uses_xconnect,uses_legacy_jss,regulated_pii,peak_surge_critical,monthly_views_k,integration_count,a11y_defects
+COMP-01,Public Announcements & Newsroom,Sitecore JSS 21,false,false,false,true,false,false,450,1,2
+COMP-02,Agency About & FAQ Pages,Sitecore JSS 21,false,false,false,true,false,false,320,0,1
+COMP-03,Game Rules & How-To-Play Templates,Sitecore XP 10.4 MVC,true,true,false,false,false,false,890,2,5
+COMP-04,Retailer & Office Locator,Sitecore XP 10.4 MVC,true,true,false,false,false,true,1200,3,4
+COMP-05,Jackpot & Draw Winning Numbers Feed,Sitecore XP 10.4 MVC,true,false,false,false,false,true,6800,4,3
+COMP-06,Citizen Claim Status Portal,Sitecore XP 10.4 MVC,true,true,true,false,true,true,950,6,7
+COMP-07,Legacy Preference Center & Email Triggers,Sitecore XP 10.4 xDB,true,true,true,false,true,false,280,5,6
+COMP-08,Accessibility Statement & Feedback Form,Sitecore JSS 21,false,false,false,true,false,false,110,1,0

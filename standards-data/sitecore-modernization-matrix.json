@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "1.0.0",
+  "lastVerified": "2026-04-01",
+  "platforms": [
+    {
+      "id": "sitecore-xp-10-4-lts",
+      "name": "Sitecore XP 10.4 LTS",
+      "status": "Mainstream Support",
+      "eolDate": "2027-12-31",
+      "hostingModel": "Self-hosted IaaS / PaaS / AKS (CM, CD, Solr, xConnect)",
+      "recommendedStrategy": "Harden in place while executing Strangler-Fig migration waves; avoid net-new xConnect or MVC investments.",
+      "migrationComplexityBase": 4
+    },
+    {
+      "id": "sitecore-jss-legacy",
+      "name": "Legacy Sitecore JSS (@sitecore-jss/*)",
+      "status": "End of Life Approaching",
+      "eolDate": "2026-06-30",
+      "hostingModel": "Headless Node/Next.js connected to XP or XM Cloud",
+      "recommendedStrategy": "Priority Wave 1/2 upgrade to @sitecore-content-sdk/nextjs 2.x; remove scjssconfig.json and legacy @sitecore/engage overlaps.",
+      "migrationComplexityBase": 2
+    },
+    {
+      "id": "sitecoreai-content-sdk-2x",
+      "name": "SitecoreAI / XM Cloud + Content SDK 2.x (@sitecore-content-sdk/nextjs)",
+      "status": "Target Modern Architecture",
+      "eolDate": "Evergreen SaaS",
+      "hostingModel": "SaaS CMS + Experience Edge GraphQL + Next.js App Router BFF + CDN/WAF",
+      "recommendedStrategy": "Target state for high-surge citizen portals: edge-cached ISR pages, zero public CD server footprint, unified Content SDK personalization.",
+      "migrationComplexityBase": 1
+    }
+  ],
+  "migrationWaves": [
+    {
+      "wave": 1,
+      "name": "Quick Wins & Edge Facade",
+      "complexityRange": [1, 35],
+      "scope": "Static/informational citizen pages, marketing notices, newsrooms, JSS-to-Content-SDK package upgrades, CDN/WAF Strangler-Fig router.",
+      "exitCriteria": "Edge cache hit ratio >= 95%, WCAG 2.2 AA scan 100/100, zero client-exposed API keys."
+    },
+    {
+      "wave": 2,
+      "name": "Core Content Templates & Search",
+      "complexityRange": [36, 60],
+      "scope": "Shared content types, authoring governance with mandatory alt-text, Solr-to-composable search transition, ISR webhook HMAC security.",
+      "exitCriteria": "Content editors trained on SaaS authoring workflow; automated serialization CI/CD validated."
+    },
+    {
+      "wave": 3,
+      "name": "High-Surge & Regulated Integrations",
+      "complexityRange": [61, 82],
+      "scope": "Jackpot/draw results feeds, retailer locators, claim status portals, authenticated BFF endpoints with WLA-SCS:2024 and CCPA/CPRA controls.",
+      "exitCriteria": "10x-50x surge soak test passed with <1% error budget burn; AppSec pen-test and POA&M clear."
+    },
+    {
+      "wave": 4,
+      "name": "Legacy XP/xConnect Decommission",
+      "complexityRange": [83, 100],
+      "scope": "xDB/xConnect sunsetting, historical content archival, redirect verification, DNS cutover, and XP 10.4 infrastructure retirement prior to Dec 2027.",
+      "exitCriteria": "Zero production traffic on legacy CD nodes for 30 days; compliance archive verified; cloud cost decommissioned."
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://smithdak.github.io/modern-gov-digital-guidance/sitemap.xml

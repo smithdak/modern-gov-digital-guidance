@@ -1,0 +1,67 @@
+name: "Modern Gov Digital Guidance Scanner"
+description: "Run 100% offline 67-rule public-sector security, IaC, Sitecore modernization, and WCAG 2.2 AA compliance scans with SARIF 2.1.0 output."
+author: "Modern Gov Digital Guidance Contributors"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  target:
+    description: "File or directory to scan"
+    required: false
+    default: "."
+  suite:
+    description: "Scanner suite(s): all, security, infra, sitecore, wcag, or comma-separated list"
+    required: false
+    default: "all"
+  wcag-level:
+    description: "WCAG conformance level (a, aa, aaa)"
+    required: false
+    default: "aa"
+  format:
+    description: "Output format: text, json, markdown, or sarif"
+    required: false
+    default: "sarif"
+  output-file:
+    description: "Optional file path to write scanner output (e.g., modern-gov.sarif)"
+    required: false
+    default: "modern-gov.sarif"
+  fail-on-findings:
+    description: "Fail the workflow if any finding is detected (true/false)"
+    required: false
+    default: "true"
+
+outputs:
+  output-file:
+    description: "Path to generated scan report"
+    value: ${{ inputs.output-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run Modern Gov Compliance Scanner
+      shell: bash
+      env:
+        DISABLE_TELEMETRY: "1"
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_SUITE: ${{ inputs.suite }}
+        INPUT_WCAG_LEVEL: ${{ inputs.wcag-level }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_OUTPUT_FILE: ${{ inputs.output-file }}
+        INPUT_FAIL_ON_FINDINGS: ${{ inputs.fail-on-findings }}
+      run: |
+        ARGS=(
+          scan "$INPUT_TARGET"
+          --suite "$INPUT_SUITE"
+          --level "$INPUT_WCAG_LEVEL"
+          --format "$INPUT_FORMAT"
+        )
+        if [ "$INPUT_FAIL_ON_FINDINGS" = "true" ]; then
+          ARGS+=(--fail-on-findings)
+        fi
+        set +e
+        node "${GITHUB_ACTION_PATH}/skills/modern-gov-digital-guidance/modern-gov.mjs" "${ARGS[@]}" > "$INPUT_OUTPUT_FILE"
+        EXIT_CODE=$?
+        set -e
+        cat "$INPUT_OUTPUT_FILE"
+        exit "$EXIT_CODE"

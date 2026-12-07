@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modern Gov Digital Guidance — Offline Public-Sector Engineering Workbench</title>
+  <meta name="description" content="100% offline, zero-CDN public-sector engineering workbench: 54 operational guides, 67-rule compliance & WCAG 2.2 AA scanner, 10-person SAFe PI planner, Go/No-Go release gate, Sitecore modernization scorer, workspace stack doctor, and ADR/deliverable builder.">
+  <link rel="canonical" href="https://smithdak.github.io/modern-gov-digital-guidance/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Modern Gov Digital Guidance — Offline Public-Sector Engineering Workbench">
+  <meta property="og:description" content="54 operational guides, 67-rule static & WCAG 2.2 AA scanner, 5 team automation engines, and 10-ecosystem AI skills for regulated public-sector digital teams.">
+  <meta property="og:url" content="https://smithdak.github.io/modern-gov-digital-guidance/">
+  <meta property="og:image" content="https://smithdak.github.io/modern-gov-digital-guidance/assets/social-preview.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Modern Gov Digital Guidance">
+  <meta name="twitter:description" content="Offline-first guidance, 67-rule compliance & WCAG scanner, and 5-engine team workbench for regulated digital government teams.">
+  <meta name="twitter:image" content="https://smithdak.github.io/modern-gov-digital-guidance/assets/social-preview.svg">
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Modern Gov Digital Guidance",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Cross-platform (Offline Browser & Node.js >=22)",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "description": "Offline-first guidance repository, 67-rule static & WCAG 2.2 AA compliance scanner, 5-engine team automation CLI, 10-ecosystem AI skill suite, and zero-CDN Browser Workbench for regulated public-sector digital teams.",
+      "url": "https://smithdak.github.io/modern-gov-digital-guidance/"
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <svg class="brand-logo" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+          <rect x="4" y="4" width="56" height="56" rx="12" fill="#1d4ed8"></rect>
+          <path d="M16 24h32v4H16zM20 31h5v14h-5zM29.5 31h5v14h-5zM39 31h5v14h-5zM15 47h34v4H15z" fill="#ffffff"></path>
+          <path d="M32 13l17 8H15l17-8z" fill="#dbeafe"></path>
+          <circle cx="48" cy="18" r="7" fill="#065f46" stroke="#ffffff" stroke-width="2"></circle>
+          <path d="M45 18.2l2 2 4.2-4.4" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-title">Modern Gov Digital Guidance</span>
+          <span class="brand-meta">Offline · Zero-CDN · v1.0.0</span>
+        </div>
+      </div>
+
+      <nav class="primary-nav" aria-label="Primary sections">
+        <button type="button" class="nav-tab is-active" data-mode="workbench" aria-pressed="true">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h7v8H4zM13 11h7v8h-7z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+          <span>Team Workbench</span>
+        </button>
+        <button type="button" class="nav-tab" data-mode="guides" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+          <span>54 Guides</span>
+        </button>
+        <button type="button" class="nav-tab" data-mode="standards" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3l8 4v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V7l8-4z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+          <span>Standards &amp; Deadlines</span>
+        </button>
+        <button type="button" class="nav-tab" data-mode="rules" aria-pressed="false">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 12l2 2 4-4M4 6h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>67 Scanner Rules</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="btn-secondary icon-btn" aria-label="Toggle light and dark color theme">
+          <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>
+          <span class="theme-label">Theme</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-shell" tabindex="-1">
+    <section class="intro-bar" aria-label="Platform overview">
+      <div class="intro-copy">
+        <h1>Public-Sector Digital Engineering Workbench</h1>
+        <p>Operational playbooks, deterministic compliance and WCAG 2.2 AA auditing, and cross-discipline delivery calculators built for 10-person regulated teams (Manager, Dev, QA, Infra, Sec) — running 100% locally with CLI parity.</p>
+      </div>
+      <div class="summary-strip" id="global-stats" aria-label="Corpus metrics">
+        <div class="stat-pill"><span class="stat-val" id="stat-guides">54</span><span class="stat-lbl">Guides</span></div>
+        <div class="stat-pill"><span class="stat-val" id="stat-rules">67</span><span class="stat-lbl">Rules</span></div>
+        <div class="stat-pill"><span class="stat-val">5</span><span class="stat-lbl">Engines</span></div>
+        <div class="stat-pill"><span class="stat-val">0</span><span class="stat-lbl">CDN / Deps</span></div>
+      </div>
+    </section>
+
+    <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- MODE 1: TEAM WORKBENCH -->
+    <section id="panel-workbench" class="mode-panel" aria-label="Team Workbench">
+      <div class="subtab-bar" role="tablist" aria-label="Team Workbench tools">
+        <button type="button" role="tab" id="tab-pi" class="subtab-btn is-active" data-tool="pi" aria-selected="true" aria-controls="tool-pi" tabindex="0">10-Person PI Planner</button>
+        <button type="button" role="tab" id="tab-release" class="subtab-btn" data-tool="release" aria-selected="false" aria-controls="tool-release" tabindex="-1">Go/No-Go Release Gate</button>
+        <button type="button" role="tab" id="tab-sitecore" class="subtab-btn" data-tool="sitecore" aria-selected="false" aria-controls="tool-sitecore" tabindex="-1">Sitecore Modernization Scorer</button>
+        <button type="button" role="tab" id="tab-doctor" class="subtab-btn" data-tool="doctor" aria-selected="false" aria-controls="tool-doctor" tabindex="-1">Workspace Doctor</button>
+        <button type="button" role="tab" id="tab-auditor" class="subtab-btn" data-tool="auditor" aria-selected="false" aria-controls="tool-auditor" tabindex="-1">Offline Code &amp; WCAG Auditor</button>
+        <button type="button" role="tab" id="tab-scaffold" class="subtab-btn" data-tool="scaffold" aria-selected="false" aria-controls="tool-scaffold" tabindex="-1">Deliverable &amp; ADR Builder</button>
+      </div>
+
+      <!-- Tool 1: PI Planner -->
+      <div id="tool-pi" class="tool-panel" role="tabpanel" aria-labelledby="tab-pi">
+        <div class="panel-surface">
+          <div class="panel-head">
+            <div>
+              <h2>10-Person Quarterly SAFe PI Planner &amp; Capacity Balancer</h2>
+              <p class="muted-copy">Models Dev, QA, Infra, and Sec capacity after PTO and KTLO reserves, ranks WSJF, flags &gt;85% sprint bottlenecks, enforces 0% IP Sprint feature cap, and generates a ROAM board and executive brief.</p>
+            </div>
+            <div class="action-row">
+              <button type="button" id="pi-load-demo" class="btn-primary">Load Demo</button>
+              <button type="button" id="pi-download-tpl" class="btn-secondary">Blank CSV Template</button>
+              <button type="button" id="pi-print" class="btn-secondary">Print Brief</button>
+            </div>
+          </div>
+
+          <div class="upload-zone" id="pi-dropzone">
+            <label for="pi-file-input" class="upload-label">Upload or drop PI backlog &amp; roster CSV file</label>
+            <input type="file" id="pi-file-input" accept=".csv,text/csv">
+          </div>
+
+          <div class="field-block">
+            <label for="pi-csv-input">PI Roster &amp; Backlog CSV</label>
+            <textarea id="pi-csv-input" rows="7" spellcheck="false" placeholder="Paste CSV or click Load Demo..."></textarea>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="pi-run-btn" class="btn-primary">Run Capacity &amp; WSJF Analysis</button>
+            <button type="button" id="pi-copy-brief" class="btn-secondary">Copy Executive Brief</button>
+          </div>
+        </div>
+
+        <div id="pi-results" class="results-stack"></div>
+      </div>
+
+      <!-- Tool 2: Release Gate -->
+      <div id="tool-release" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-release">
+        <div class="panel-surface">
+          <div class="panel-head">
+            <div>
+              <h2>Cross-Discipline Go/No-Go Release Gate Evaluator</h2>
+              <p class="muted-copy">Evaluates Dev, QA, Accessibility (ADA Title II / WCAG 2.2 AA), Infra (surge load, DR, freeze window), and Sec (SAST, SBOM, CVEs) into a deterministic GO, CONDITIONAL, or NO-GO verdict.</p>
+            </div>
+            <div class="action-row">
+              <button type="button" id="rg-load-demo" class="btn-primary">Load Demo</button>
+              <button type="button" id="rg-download-tpl" class="btn-secondary">Blank CSV Template</button>
+            </div>
+          </div>
+
+          <div class="upload-zone" id="rg-dropzone">
+            <label for="rg-file-input" class="upload-label">Upload or drop release checklist CSV file</label>
+            <input type="file" id="rg-file-input" accept=".csv,text/csv">
+          </div>
+
+          <div class="field-block">
+            <label for="rg-csv-input">Release Readiness Checklist CSV</label>
+            <textarea id="rg-csv-input" rows="7" spellcheck="false" placeholder="Paste release checklist CSV or click Load Demo..."></textarea>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="rg-run-btn" class="btn-primary">Evaluate Release Gate</button>
+            <button type="button" id="rg-copy-btn" class="btn-secondary">Copy Markdown Verdict</button>
+          </div>
+        </div>
+
+        <div id="rg-results" class="results-stack"></div>
+      </div>
+
+      <!-- Tool 3: Sitecore Modernization Scorer -->
+      <div id="tool-sitecore" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-sitecore">
+        <div class="panel-surface">
+          <div class="panel-head">
+            <div>
+              <h2>Sitecore XP 10.4 &rarr; SitecoreAI Strangler-Fig Wave Planner</h2>
+              <p class="muted-copy">Scores legacy JSS (EOL June 2026), MVC, Glass.Mapper, xConnect, and regulated surge components into sequenced Waves 1&ndash;4 ahead of XP 10.4 LTS mainstream support end (Dec 2027).</p>
+            </div>
+            <div class="action-row">
+              <button type="button" id="sc-load-demo" class="btn-primary">Load Demo</button>
+              <button type="button" id="sc-download-tpl" class="btn-secondary">Blank CSV Template</button>
+            </div>
+          </div>
+
+          <div class="upload-zone" id="sc-dropzone">
+            <label for="sc-file-input" class="upload-label">Upload or drop Sitecore component inventory CSV file</label>
+            <input type="file" id="sc-file-input" accept=".csv,text/csv">
+          </div>
+
+          <div class="field-block">
+            <label for="sc-csv-input">Sitecore Component Inventory CSV</label>
+            <textarea id="sc-csv-input" rows="7" spellcheck="false" placeholder="Paste Sitecore inventory CSV or click Load Demo..."></textarea>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="sc-run-btn" class="btn-primary">Score &amp; Sequence Waves</button>
+            <button type="button" id="sc-copy-btn" class="btn-secondary">Copy Wave Plan</button>
+          </div>
+        </div>
+
+        <div id="sc-results" class="results-stack"></div>
+      </div>
+
+      <!-- Tool 4: Workspace Doctor -->
+      <div id="tool-doctor" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-doctor">
+        <div class="panel-surface">
+          <div class="panel-head">
+            <div>
+              <h2>Workspace Stack Doctor &amp; Delivery Profile Advisor</h2>
+              <p class="muted-copy">Inspects repository files (<code>package.json</code>, <code>*.csproj</code>, <code>*.tf</code>, <code>*.bicep</code>, <code>Dockerfile</code>, <code>k8s*.yaml</code>, <code>.github/workflows/*.yml</code>) locally in your browser using the exact same TypeScript engine as <code>modern-gov doctor</code>.</p>
+            </div>
+            <div class="action-row">
+              <button type="button" id="doc-load-demo" class="btn-primary">Load Demo</button>
+              <button type="button" id="doc-clear-btn" class="btn-secondary">Clear Files</button>
+            </div>
+          </div>
+
+          <div class="upload-zone" id="doc-dropzone">
+            <label for="doc-file-input" class="upload-label">Upload or drop repository files (<code>package.json</code>, <code>*.csproj</code>, <code>*.tf</code>, <code>*.bicep</code>, <code>Dockerfile</code>, <code>*.yml</code>, <code>*.html</code>)</label>
+            <input type="file" id="doc-file-input" multiple>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-block">
+              <label for="doc-workspace-name">Workspace Path / Label</label>
+              <input type="text" id="doc-workspace-name" value="examples/sample-gov-portal">
+            </div>
+          </div>
+
+          <div class="field-block">
+            <label for="doc-paths-input">Inspected Repository File Paths (one per line; uploaded file contents are analyzed locally)</label>
+            <textarea id="doc-paths-input" rows="6" spellcheck="false" placeholder="Drop repository files above, click Load Demo, or enter repo paths (e.g., package.json, infra/main.tf, Dockerfile, .github/workflows/ci.yml)..."></textarea>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="doc-run-btn" class="btn-primary">Run Workspace Doctor</button>
+            <button type="button" id="doc-copy-btn" class="btn-secondary">Copy Doctor Report</button>
+          </div>
+        </div>
+
+        <div id="doc-results" class="results-stack"></div>
+      </div>
+
+      <!-- Tool 5: Offline Code / Config / WCAG Auditor -->
+      <div id="tool-auditor" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-auditor">
+        <div class="panel-surface">
+          <div class="panel-head">
+            <div>
+              <h2>Offline 67-Rule Code, Config &amp; WCAG 2.2 AA Auditor</h2>
+              <p class="muted-copy">Runs the exact same pure-TypeScript security, infra, Sitecore, and Mode A CSSOM/DOM/AccName WCAG engine locally inside your browser — zero code leaves your workstation.</p>
+            </div>
+            <div class="action-row">
+              <button type="button" id="aud-demo-html" class="btn-secondary">Demo: portal.html</button>
+              <button type="button" id="aud-demo-tsx" class="btn-secondary">Demo: Banner.tsx</button>
+              <button type="button" id="aud-demo-tf" class="btn-secondary">Demo: main.tf</button>
+              <button type="button" id="aud-demo-cs" class="btn-secondary">Demo: Controller.cs</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-block">
+              <label for="aud-filename">File Name (drives rule extensions)</label>
+              <input type="text" id="aud-filename" value="portal.html">
+            </div>
+            <div class="field-block">
+              <label for="aud-suite">Scanner Suite</label>
+              <select id="aud-suite">
+                <option value="all">All 67 Rules (Security + Infra + Sitecore + WCAG)</option>
+                <option value="security">Security (18 Rules)</option>
+                <option value="infra">Infra / IaC / K8s (12 Rules)</option>
+                <option value="sitecore">Sitecore Modernization (15 Rules)</option>
+                <option value="wcag">WCAG 2.1 / 2.2 Accessibility (22 Rules)</option>
+              </select>
+            </div>
+            <div class="field-block">
+              <label for="aud-wcag-level">WCAG Conformance Level</label>
+              <select id="aud-wcag-level">
+                <option value="aa" selected>Level AA (ADA Title II Target)</option>
+                <option value="a">Level A</option>
+                <option value="aaa">Level AAA (Includes Reduced Motion)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <label for="aud-source">Source Code, IaC, or HTML Markup</label>
+            <textarea id="aud-source" rows="9" spellcheck="false" placeholder="Paste code, Terraform, Dockerfile, K8s YAML, or HTML — or click a Demo button above..."></textarea>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="aud-run-btn" class="btn-primary">Run Offline Audit</button>
+            <button type="button" id="aud-copy-md" class="btn-secondary">Copy Markdown Report</button>
+            <button type="button" id="aud-copy-sarif" class="btn-secondary">Copy SARIF 2.1.0 JSON</button>
+          </div>
+        </div>
+
+        <div id="aud-results" class="results-stack"></div>
+      </div>
+
+      <!-- Tool 6: Deliverable & ADR Builder -->
+      <div id="tool-scaffold" class="tool-panel is-hidden" role="tabpanel" aria-labelledby="tab-scaffold">
+        <div class="panel-surface">
+          <div class="panel-head">
+            <div>
+              <h2>Deliverable, ADR &amp; Executive Brief Builder</h2>
+              <p class="muted-copy">Generate copy-ready Markdown, Word-ready .doc downloads, and compliance-grounded Copy-for-AI prompts for leadership and engineering ceremonies.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-block">
+              <label for="scaf-type">Deliverable Type</label>
+              <select id="scaf-type">
+                <option value="adr">Architecture Decision Record (ADR)</option>
+                <option value="pi-plan">Quarterly PI Plan &amp; Objectives</option>
+                <option value="exec-brief">Executive Steering Committee Brief</option>
+                <option value="release-gate">Go/No-Go Release Gate Package</option>
+                <option value="poam-item">POA&amp;M Remediation Record</option>
+                <option value="accessibility-evidence">Accessibility Certification Evidence</option>
+                <option value="load-test-plan">Peak-Event Surge Load Test Plan</option>
+                <option value="postmortem">Blameless Incident Postmortem</option>
+              </select>
+            </div>
+            <div class="field-block">
+              <label for="scaf-title">Document Title</label>
+              <input type="text" id="scaf-title" value="Edge-Cached Draw Results BFF &amp; SitecoreAI Wave 1 Cutover">
+            </div>
+            <div class="field-block">
+              <label for="scaf-owner">Owner Role</label>
+              <input type="text" id="scaf-owner" value="Senior Software Development Manager">
+            </div>
+            <div class="field-block">
+              <label for="scaf-system">Target System / Portal</label>
+              <input type="text" id="scaf-system" value="State Citizen Digital Portal">
+            </div>
+          </div>
+
+          <div class="field-block">
+            <label for="scaf-context">Key Context &amp; Constraints</label>
+            <textarea id="scaf-context" rows="3">Must absorb 25x-50x draw-night surges at >=95% CDN cache hit, comply with DOJ ADA Title II (April 26, 2027) WCAG 2.2 AA, and retire legacy @sitecore-jss/* prior to June 2026.</textarea>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="scaf-generate-btn" class="btn-primary">Generate Deliverable</button>
+            <button type="button" id="scaf-download-doc" class="btn-secondary">Download Word (.doc)</button>
+            <button type="button" id="scaf-copy-md" class="btn-secondary">Copy Markdown</button>
+            <button type="button" id="scaf-copy-ai" class="btn-secondary">Copy-for-AI Prompt</button>
+          </div>
+        </div>
+
+        <div id="scaf-results" class="results-stack"></div>
+      </div>
+    </section>
+
+    <!-- MODE 2: 54 GUIDES -->
+    <section id="panel-guides" class="mode-panel is-hidden" aria-label="54 Operational Guides">
+      <div class="panel-surface">
+        <div class="panel-head">
+          <div>
+            <h2>54 Authoritative Public-Sector Engineering Guides</h2>
+            <p class="muted-copy">Hybrid Okapi BM25 + Sublinear TF-IDF + Reciprocal Rank Fusion (k=60) search running locally across all 11 categories.</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field-block">
+            <label for="guide-search">Hybrid Search (e.g., "ADA Title II 2027", "WLA-SCS draw freeze", "Content SDK 2.x")</label>
+            <input type="search" id="guide-search" placeholder="Search 54 guides offline...">
+          </div>
+          <div class="field-block">
+            <label for="guide-role-filter">Filter by Role</label>
+            <select id="guide-role-filter">
+              <option value="all">All 5 Team Roles</option>
+              <option value="manager">Manager (PI Planning &amp; Governance)</option>
+              <option value="dev">Dev (Sitecore, Next.js &amp; .NET)</option>
+              <option value="qa">QA &amp; Accessibility (ADA Title II / Load)</option>
+              <option value="infra">Infra &amp; SRE (GovCloud, IaC, WAF)</option>
+              <option value="sec">Sec (WLA-SCS, NIST, GovRAMP, AppSec)</option>
+            </select>
+          </div>
+          <div class="field-block">
+            <label for="guide-cat-filter">Filter by Category</label>
+            <select id="guide-cat-filter">
+              <option value="all">All 11 Categories</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="guides-layout">
+        <aside class="guide-list-pane" aria-label="Guide directory">
+          <div class="pane-header">
+            <h3 id="guide-count-heading">Showing 54 Guides</h3>
+          </div>
+          <ul id="guide-list" class="guide-list"></ul>
+        </aside>
+
+        <article class="guide-reader-pane" id="guide-reader" aria-label="Selected guide content">
+          <div class="reader-empty">Select a guide from the directory to read its full operational playbook.</div>
+        </article>
+
+        <aside class="guide-toc-pane" aria-label="On this page">
+          <h3>On This Page</h3>
+          <nav aria-label="Guide table of contents">
+            <ul id="guide-toc" class="toc-list"></ul>
+          </nav>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MODE 3: STANDARDS & DEADLINES -->
+    <section id="panel-standards" class="mode-panel is-hidden" aria-label="Standards and Deadlines">
+      <div class="panel-surface">
+        <h2>2026&ndash;2028 Regulatory &amp; Platform Lifecycle Deadlines</h2>
+        <p class="muted-copy">Immovable compliance cliffs and vendor EOL dates anchoring quarterly PI WSJF prioritization and multi-year modernization roadmaps.</p>
+        <div id="timelines-container" class="table-wrap"></div>
+      </div>
+
+      <div class="panel-surface">
+        <h2>Sitecore Platform Modernization Matrix</h2>
+        <p class="muted-copy">Lifecycle status and Strangler-Fig migration waves from Sitecore XP 10.4 LTS and legacy JSS to SitecoreAI Content SDK 2.x.</p>
+        <div id="sitecore-matrix-container" class="table-wrap"></div>
+      </div>
+
+      <div class="panel-surface">
+        <div class="panel-head">
+          <div>
+            <h2>NIST SP 800-53 Rev 5 · WLA-SCS:2024 · GovRAMP · OWASP · WCAG Control Crosswalk</h2>
+            <p class="muted-copy">Every one of the 67 scanner rules traced directly to public-sector security and accessibility control frameworks.</p>
+          </div>
+          <div class="field-block compact-filter">
+            <label for="crosswalk-search">Filter Crosswalk</label>
+            <input type="search" id="crosswalk-search" placeholder="Filter by rule, NIST ID, WLA-SCS, or WCAG...">
+          </div>
+        </div>
+        <div id="crosswalk-container" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- MODE 4: 67 SCANNER RULES -->
+    <section id="panel-rules" class="mode-panel is-hidden" aria-label="67 Scanner Rules Catalog">
+      <div class="panel-surface">
+        <h2>67 Deterministic Scanner Rules (keepWhen &amp; dropWhen Precision Logic)</h2>
+        <p class="muted-copy">Explore every rule across Security (18), Infra (12), Sitecore (15), and WCAG 2.1/2.2 (22) with exact false-positive suppression guards and guide links.</p>
+
+        <div class="form-grid">
+          <div class="field-block">
+            <label for="rules-search">Search Rules</label>
+            <input type="search" id="rules-search" placeholder="Search rule ID, CWE, WCAG SC, or keyword...">
+          </div>
+          <div class="field-block">
+            <label for="rules-suite-filter">Suite</label>
+            <select id="rules-suite-filter">
+              <option value="all">All 67 Rules</option>
+              <option value="security">Security (18)</option>
+              <option value="infra">Infra / IaC / K8s (12)</option>
+              <option value="sitecore">Sitecore Modernization (15)</option>
+              <option value="wcag">WCAG 2.1 / 2.2 Accessibility (22)</option>
+            </select>
+          </div>
+          <div class="field-block">
+            <label for="rules-sev-filter">Severity</label>
+            <select id="rules-sev-filter">
+              <option value="all">All Severities</option>
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="rules-catalog-container" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>Modern Gov Digital Guidance</strong> · Apache-2.0 Open Source · 100% Offline, Zero-CDN, Zero-Telemetry · Neutral Industry Standards Reference Only.</p>
+      <p class="muted-copy">CLI &amp; Workbench share identical pure-TypeScript engines. Run <code>node skills/modern-gov-digital-guidance/modern-gov.mjs --help</code> locally.</p>
+    </div>
+  </footer>
+
+  <script defer src="./data.js"></script>
+  <script defer src="./workbench-engines.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>

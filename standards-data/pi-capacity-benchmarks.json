@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "lastVerified": "2026-04-01",
+  "referenceTeamSize": 10,
+  "piCadence": {
+    "deliverySprints": 5,
+    "ipSprints": 1,
+    "sprintLengthWeeks": 2,
+    "totalPiWeeks": 12
+  },
+  "disciplineDefaults": {
+    "Dev": {
+      "headcount": 5,
+      "baseStoryPointsPerPersonPerSprint": 8,
+      "ktloReservePct": 20,
+      "recommendedMaxUtilizationPct": 85,
+      "notes": "Includes Sitecore XP/SitecoreAI, Next.js, and .NET/API engineering plus code review and tech-debt reserve."
+    },
+    "QA": {
+      "headcount": 2,
+      "baseStoryPointsPerPersonPerSprint": 8,
+      "ktloReservePct": 15,
+      "recommendedMaxUtilizationPct": 85,
+      "notes": "Includes shift-left automation, manual WCAG 2.2 AA screen-reader checks, and surge load testing."
+    },
+    "Infra": {
+      "headcount": 2,
+      "baseStoryPointsPerPersonPerSprint": 7,
+      "ktloReservePct": 30,
+      "recommendedMaxUtilizationPct": 80,
+      "notes": "Higher KTLO reserve accounts for patching, draw/event surge monitoring, WAF tuning, and IaC drift governance."
+    },
+    "Sec": {
+      "headcount": 1,
+      "baseStoryPointsPerPersonPerSprint": 6,
+      "ktloReservePct": 35,
+      "recommendedMaxUtilizationPct": 80,
+      "notes": "Single-threaded specialist; protect against late-PI ATO/POA&M/pen-test sign-off crunches."
+    }
+  },
+  "bottleneckThresholds": {
+    "healthyMaxPct": 80,
+    "cautionMaxPct": 85,
+    "overloadedThresholdPct": 85,
+    "criticalOverloadPct": 100,
+    "lateSprintWindow": [4, 5],
+    "ipSprintFeatureCapPct": 0
+  },
+  "wsjfFormula": {
+    "expression": "(businessValue + timeCriticality + riskReductionOpportunity) / jobSize",
+    "scale": [1, 2, 3, 5, 8, 13, 20],
+    "guidance": "Use modified Fibonacci relative sizing; regulatory deadlines (ADA Title II April 2027, Sitecore JSS EOL June 2026, WLA-SCS:2024 audit findings) drive Time Criticality and Risk Reduction."
+  }
+}

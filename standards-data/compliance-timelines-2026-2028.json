@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1.0.0",
+  "lastVerified": "2026-04-01",
+  "timelines": [
+    {
+      "id": "sitecore-jss-eol-2026",
+      "title": "Sitecore JSS Legacy SDK End of Support",
+      "framework": "Sitecore Content SDK Migration",
+      "deadline": "2026-06-30",
+      "severity": "critical",
+      "affectedRoles": ["manager", "dev", "qa"],
+      "summary": "Legacy @sitecore-jss/* packages reach end-of-life in June 2026; teams must migrate Next.js storefronts to @sitecore-content-sdk/nextjs 2.x.",
+      "actionItems": [
+        "Inventory all @sitecore-jss/* dependencies and scjssconfig.json files via modern-gov scan --suite sitecore.",
+        "Replace JSS Layout Service helpers and @sitecore/engage hooks with unified Content SDK 2.x APIs.",
+        "Validate Next.js App Router preview/revalidation HMAC routes and ISR cache headers under surge tests."
+      ],
+      "relatedGuides": [
+        "sitecore-xp-to-sitecoreai-content-sdk-migration",
+        "sitecore-content-sdk-2x-nextjs-architecture"
+      ]
+    },
+    {
+      "id": "ada-title-ii-large-entities-2027",
+      "title": "DOJ ADA Title II Web & Mobile Accessibility Compliance (>=50,000 Population)",
+      "framework": "28 CFR Part 35 / WCAG 2.1 Level AA (2.2 Recommended)",
+      "deadline": "2027-04-26",
+      "severity": "critical",
+      "affectedRoles": ["manager", "dev", "qa", "sec"],
+      "summary": "State and local public entities serving 50,000 or more residents must conform public web content and mobile apps to WCAG 2.1 Level AA by April 26, 2027 (engineering to WCAG 2.2 AA future-proofs target size and focus appearance).",
+      "actionItems": [
+        "Enforce wcag-scan --level aa --fail-on-findings in CI for all public templates and portal components.",
+        "Conduct manual keyboard, screen reader (NVDA/JAWS/VoiceOver), and 200%-400% zoom testing on critical citizen journeys.",
+        "Audit third-party widgets, PDFs, and CMS authoring workflows for alt text, heading hierarchy, and focus visibility."
+      ],
+      "relatedGuides": [
+        "ada-title-ii-2027-wcag-22-engineering",
+        "sitecore-authoring-governance-accessibility"
+      ]
+    },
+    {
+      "id": "state-biennial-a11y-cert-2027",
+      "title": "State Biennial Executive Accessibility Certification Cycle (e.g., CA AB 434 / SIMM 25B)",
+      "framework": "CA Gov. Code § 11546.7 / CDT SIMM 25B",
+      "deadline": "2027-07-01",
+      "severity": "high",
+      "affectedRoles": ["manager", "qa", "dev"],
+      "summary": "Biennial state executive certification requires agency CIO and director attestation backed by auditable automated scans, manual remediation logs, and public accessibility statements.",
+      "actionItems": [
+        "Maintain living accessibility evidence packets per release using templates/accessibility-certification-evidence.md.",
+        "Close all Level A and AA defects or document time-bound remediation plans with compensating accommodations.",
+        "Verify public accessibility statement, feedback mechanism, and dated certification notice on portal footer."
+      ],
+      "relatedGuides": [
+        "state-biennial-accessibility-certification",
+        "ada-title-ii-2027-wcag-22-engineering"
+      ]
+    },
+    {
+      "id": "sitecore-xp-10-4-lts-2027",
+      "title": "Sitecore XP 10.4 LTS Mainstream Support End",
+      "framework": "Sitecore Platform Lifecycle",
+      "deadline": "2027-12-31",
+      "severity": "critical",
+      "affectedRoles": ["manager", "dev", "infra", "sec"],
+      "summary": "Sitecore XP 10.4 mainstream support runs through December 2027; Strangler-Fig migration waves to SitecoreAI / XM Cloud must complete cutover before extended-support risk and licensing escalation.",
+      "actionItems": [
+        "Run modernization-score quarterly to track wave burn-down across XP MVC renderings, Glass.Mapper, and xConnect.",
+        "Decommission legacy xDB/xConnect dependencies and isolate CD servers behind CDN/BFF facades.",
+        "Plan final legacy XP sunsetting, data archival, and DNS cutover at least one PI prior to Dec 2027."
+      ],
+      "relatedGuides": [
+        "sitecore-xp-10-4-lts-operations-hardening",
+        "strangler-fig-legacy-portal-modernization",
+        "legacy-sunsetting-data-migration-cutover"
+      ]
+    },
+    {
+      "id": "ada-title-ii-small-entities-2028",
+      "title": "DOJ ADA Title II Compliance (<50,000 Population & Special Districts)",
+      "framework": "28 CFR Part 35 / WCAG 2.1 Level AA",
+      "deadline": "2028-04-26",
+      "severity": "high",
+      "affectedRoles": ["manager", "qa", "dev"],
+      "summary": "Smaller public entities and special districts must achieve WCAG 2.1 Level AA web and mobile conformance by April 26, 2028; shared state platforms and retailer portals should meet the 2027 deadline first.",
+      "actionItems": [
+        "Standardize reusable accessible design system components across state and partner sub-portals.",
+        "Include WCAG 2.2 AA acceptance criteria in all procurement SOWs and vendor deliverables."
+      ],
+      "relatedGuides": [
+        "ada-title-ii-2027-wcag-22-engineering",
+        "vendor-matrix-sow-change-control"
+      ]
+    },
+    {
+      "id": "wla-scs-2024-continuous",
+      "title": "WLA-SCS:2024 Annual Surveillance & Recertification",
+      "framework": "WLA-SCS:2024 + ISO/IEC 27001:2022",
+      "deadline": "2026-12-31",
+      "severity": "critical",
+      "affectedRoles": ["manager", "sec", "infra", "dev"],
+      "summary": "World Lottery Association Security Control Standard (2024 edition) combines ISO/IEC 27001:2022 with lottery-specific General (G) and Game/Digital Channel integrity controls, change-freeze enforcement, and tamper-evident logging.",
+      "actionItems": [
+        "Enforce draw-window and peak-event change freezes in CI/CD and Go/No-Go release gates.",
+        "Maintain cryptographic audit logs, immutable SBOMs, and segregation of duties between developers and production deployers.",
+        "Audit digital channel integrity boundaries between public web portals and regulated back-office/draw engines."
+      ],
+      "relatedGuides": [
+        "wla-scs-2024-digital-integrity-controls",
+        "go-no-go-release-gates-freeze-windows"
+      ]
+    },
+    {
+      "id": "govramp-nist-csf2-continuous",
+      "title": "GovRAMP (Formerly StateRAMP) & NIST CSF 2.0 / SP 800-53 Rev 5 Continuous Monitoring",
+      "framework": "GovRAMP (Rebranded Feb 2025) / NIST CSF 2.0 / SP 800-53 Rev 5",
+      "deadline": "2026-10-01",
+      "severity": "high",
+      "affectedRoles": ["manager", "sec", "infra"],
+      "summary": "StateRAMP formally rebranded to GovRAMP in February 2025; cloud SaaS/PaaS components serving state data must maintain GovRAMP Authorized/Ready status, NIST CSF 2.0 Govern controls, and monthly POA&M tracking.",
+      "actionItems": [
+        "Verify GovRAMP authorization boundaries during Build-vs-Buy SaaS architecture reviews.",
+        "Automate monthly vulnerability scans, SBOM generation, and POA&M SLA tracking (Critical 15d, High 30d, Moderate 90d).",
+        "Align NIST CSF 2.0 Govern (GV) outcomes with executive steering committee risk reporting."
+      ],
+      "relatedGuides": [
+        "nist-csf-2-0-sp-800-53-govramp-ato",
+        "build-vs-buy-saas-govramp-tradeoffs",
+        "poam-vulnerability-triage-pen-test-remediation"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# Default repository code owners
+* @smithdak
+/guides/security-wla-nist/ @smithdak
+/src/scanners/ @smithdak
+/docs/ @smithdak
+/.github/workflows/ @smithdak

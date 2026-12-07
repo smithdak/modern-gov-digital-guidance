@@ -1,0 +1,14 @@
+record_type,id,title,discipline,headcount,pto_pct,ktlo_pct,sprint,dev_pts,qa_pts,infra_pts,sec_pts,business_value,time_criticality,risk_reduction,job_size,dependencies,risk_note
+roster,DEV-TEAM,Software & Sitecore Engineers,Dev,5,10,20,ALL,0,0,0,0,0,0,0,0,,
+roster,QA-TEAM,QA & Accessibility Engineers,QA,2,5,15,ALL,0,0,0,0,0,0,0,0,,
+roster,INFRA-TEAM,Cloud Infra & SRE Engineers,Infra,2,10,30,ALL,0,0,0,0,0,0,0,0,,
+roster,SEC-TEAM,AppSec & Compliance Engineer,Sec,1,0,35,ALL,0,0,0,0,0,0,0,0,,
+feature,FEAT-101,Upgrade @sitecore-jss to @sitecore-content-sdk/nextjs 2.x (JSS EOL June 2026),Dev,0,0,0,1,18,5,4,2,13,20,13,5,INFRA-EDGE,Legacy JSS EOL June 2026 hard stop
+feature,FEAT-102,Edge-cached Draw Results BFF with HMAC Revalidation Webhook,Dev,0,0,0,2,16,5,5,2,20,13,13,5,FEAT-101,Jackpot surge 25x traffic protection
+feature,FEAT-103,ADA Title II WCAG 2.2 AA Remediation Wave 1 (Navigation & Forms),QA,0,0,0,2,6,5,1,1,13,20,13,3,FEAT-101,DOJ ADA Title II April 26 2027 mandate
+feature,FEAT-104,GovRAMP & WLA-SCS:2024 Tamper-Evident Audit Logging & SBOM Pipeline,Sec,0,0,0,3,8,4,4,3,13,13,20,5,FEAT-102,Annual WLA-SCS:2024 surveillance audit
+feature,FEAT-105,Retailer & Service Locator Composable Search Migration,Dev,0,0,0,3,14,5,3,0,8,8,8,5,FEAT-101,Solr legacy dependency reduction
+feature,FEAT-106,CCPA/CPRA Sec-GPC Privacy Signal & Consent Banner Hardening,Dev,0,0,0,4,10,7,2,3,13,13,13,3,FEAT-102,Privacy audit deadline in Q3
+feature,FEAT-107,50x Peak Surge Soak Test & Multi-Region DR Failover Game Day,Infra,0,0,0,4,6,5,6,1,13,13,20,5,FEAT-102,Verify RTO/RPO before holiday jackpot
+feature,FEAT-108,Biennial Accessibility Certification Evidence Packet & Pen-Test Closure,QA,0,0,0,5,6,11,2,4,20,20,20,5,FEAT-103;FEAT-104,Late-sprint QA and Sec sign-off bottleneck
+feature,FEAT-109,Claim Status Portal Strangler-Fig Cutover Wave 3,Dev,0,0,0,5,16,4,4,1,13,8,13,8,FEAT-104,Must avoid draw-night change freeze window

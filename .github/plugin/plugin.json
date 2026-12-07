@@ -1,0 +1,13 @@
+{
+  "name": "modern-gov-digital-guidance",
+  "version": "1.0.0",
+  "description": "GitHub Copilot & enterprise coding-agent skill pack for regulated public-sector digital delivery teams.",
+  "skills": [
+    "skills/modern-gov-digital-guidance",
+    "skills/gov-eng-leadership-and-pi-planning",
+    "skills/gov-sitecore-and-app-engineering",
+    "skills/gov-qa-accessibility-and-release",
+    "skills/gov-cloud-infra-and-sre",
+    "skills/gov-appsec-wla-and-nist-compliance"
+  ]
+}

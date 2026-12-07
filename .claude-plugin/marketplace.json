@@ -1,0 +1,23 @@
+{
+  "name": "modern-gov-digital-guidance-marketplace",
+  "version": "1.0.0",
+  "owner": {
+    "name": "Modern Gov Digital Guidance Maintainers"
+  },
+  "plugins": [
+    {
+      "name": "modern-gov-digital-guidance",
+      "source": "./",
+      "version": "1.0.0",
+      "description": "6 role-aligned offline skill packs, 54 guides, 67-rule compliance/WCAG scanner, and 5 team automation engines.",
+      "skills": [
+        "skills/modern-gov-digital-guidance",
+        "skills/gov-eng-leadership-and-pi-planning",
+        "skills/gov-sitecore-and-app-engineering",
+        "skills/gov-qa-accessibility-and-release",
+        "skills/gov-cloud-infra-and-sre",
+        "skills/gov-appsec-wla-and-nist-compliance"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "modern-gov-digital-guidance",
+  "displayName": "Modern Gov Digital Guidance",
+  "version": "1.0.0",
+  "description": "Offline-first public-sector digital guidance, 67-rule compliance/WCAG scanner, and 5-engine team automation CLI.",
+  "skills": [
+    "skills/modern-gov-digital-guidance",
+    "skills/gov-eng-leadership-and-pi-planning",
+    "skills/gov-sitecore-and-app-engineering",
+    "skills/gov-qa-accessibility-and-release",
+    "skills/gov-cloud-infra-and-sre",
+    "skills/gov-appsec-wla-and-nist-compliance"
+  ]
+}

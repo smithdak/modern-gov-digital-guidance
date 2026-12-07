@@ -1,0 +1,31 @@
+{
+  "name": "modern-gov-digital-guidance",
+  "version": "1.0.0",
+  "description": "Open cross-agent skill manifest for regulated public-sector engineering leadership, Sitecore modernization, ADA Title II WCAG 2.2 AA, GovCloud SRE, and WLA-SCS/NIST AppSec.",
+  "skills": [
+    {
+      "name": "modern-gov-digital-guidance",
+      "path": "skills/modern-gov-digital-guidance/SKILL.md"
+    },
+    {
+      "name": "gov-eng-leadership-and-pi-planning",
+      "path": "skills/gov-eng-leadership-and-pi-planning/SKILL.md"
+    },
+    {
+      "name": "gov-sitecore-and-app-engineering",
+      "path": "skills/gov-sitecore-and-app-engineering/SKILL.md"
+    },
+    {
+      "name": "gov-qa-accessibility-and-release",
+      "path": "skills/gov-qa-accessibility-and-release/SKILL.md"
+    },
+    {
+      "name": "gov-cloud-infra-and-sre",
+      "path": "skills/gov-cloud-infra-and-sre/SKILL.md"
+    },
+    {
+      "name": "gov-appsec-wla-and-nist-compliance",
+      "path": "skills/gov-appsec-wla-and-nist-compliance/SKILL.md"
+    }
+  ]
+}

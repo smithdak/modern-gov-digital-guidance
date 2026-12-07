@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Modern Gov Digital Guidance Emblem">
+  <title>Modern Gov Digital Guidance Emblem</title>
+  <rect x="4" y="4" width="56" height="56" rx="12" fill="#1d4ed8"/>
+  <path d="M16 24h32v4H16zM20 31h5v14h-5zM29.5 31h5v14h-5zM39 31h5v14h-5zM15 47h34v4H15z" fill="#ffffff"/>
+  <path d="M32 13l17 8H15l17-8z" fill="#dbeafe"/>
+  <circle cx="48" cy="18" r="7" fill="#065f46" stroke="#ffffff" stroke-width="2"/>
+  <path d="M45 18.2l2 2 4.2-4.4" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

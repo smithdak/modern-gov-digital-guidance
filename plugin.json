@@ -1,0 +1,16 @@
+{
+  "name": "modern-gov-digital-guidance",
+  "displayName": "Modern Gov Digital Guidance",
+  "version": "1.0.0",
+  "description": "Offline-first guidance repository, 67-rule static & WCAG compliance scanner, 5-engine team automation CLI, 10-ecosystem AI skill suite, and zero-CDN Browser Workbench for regulated public-sector digital teams.",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/smithdak/modern-gov-digital-guidance",
+  "skills": [
+    "skills/modern-gov-digital-guidance",
+    "skills/gov-eng-leadership-and-pi-planning",
+    "skills/gov-sitecore-and-app-engineering",
+    "skills/gov-qa-accessibility-and-release",
+    "skills/gov-cloud-infra-and-sre",
+    "skills/gov-appsec-wla-and-nist-compliance"
+  ]
+}

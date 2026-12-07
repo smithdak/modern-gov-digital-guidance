@@ -1,0 +1,19 @@
+{
+  "name": "modern-gov-digital-guidance-cursor-catalog",
+  "version": "1.0.0",
+  "plugins": [
+    {
+      "name": "modern-gov-digital-guidance",
+      "version": "1.0.0",
+      "path": "./",
+      "skills": [
+        "skills/modern-gov-digital-guidance",
+        "skills/gov-eng-leadership-and-pi-planning",
+        "skills/gov-sitecore-and-app-engineering",
+        "skills/gov-qa-accessibility-and-release",
+        "skills/gov-cloud-infra-and-sre",
+        "skills/gov-appsec-wla-and-nist-compliance"
+      ]
+    }
+  ]
+}

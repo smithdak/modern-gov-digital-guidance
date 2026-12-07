@@ -1,0 +1,10 @@
+gate_id,discipline,check_name,status,blocking,owner,evidence,notes
+RG-01,Dev,Unit & contract test suite green on release commit,PASS,true,Dev Lead,CI Build #4821,All 412 tests passing
+RG-02,Dev,Sitecore scan clean (zero JSS regressions or exposed API keys),PASS,true,Dev Lead,sitecore-scan-4821.json,Score 100/100
+RG-03,QA,Cross-browser regression & critical citizen journeys passed,PASS,true,QA Lead,QA-Run-2026-04-02,Desktop & mobile verified
+RG-04,Accessibility,WCAG 2.2 AA automated + manual NVDA/VoiceOver keyboard pass,FAIL,true,QA Lead,wcag-scan-4821.json,2 contrast defects on claim status modal
+RG-05,Infra,25x surge load test & blue/green slot rollback rehearsed,PASS,true,Infra Lead,load-report-q2.md,p95 210ms at 25x peak
+RG-06,Infra,Outside scheduled draw-night / statutory change-freeze window,PASS,true,Infra Lead,CAB-2026-041,Deploy Tue 10:00 AM PT
+RG-07,Sec,SAST + secrets + SBOM + 0 Critical/High CVEs (SARIF archived),FAIL,true,Sec Lead,sec-4821.sarif,1 High CVE in transitive XML parser
+RG-08,Sec,Segregation of duties & WLA-SCS change ticket approved,PASS,true,Sec Lead,CHG-009142,Approved by independent reviewer
+RG-09,Manager,Stakeholder comms & rollback runbook published,WAIVED,false,Engineering Manager,comms-draft.md,Minor copy update pending
